@@ -135,13 +135,11 @@ export const BACKGROUNDS = [
 export const DIAGNOSTIC_POOLS = {
     init: [
         'CENTRAL GOVERNMENT NETWORK HANDSHAKE...',
-        'ACCESSING ARK PERSONNEL ARCHIVE...',
-        'MOUNTING BIOMETRIC TELEMETRY BUS...'
+        'ACCESSING ARK PERSONNEL ARCHIVE...'
     ],
     identify: [
         'VERIFYING NIKKE SERIAL SIGNATURE...',
-        'PULLING NIMPH DIAGNOSTIC PROFILE...',
-        'RETRIEVING SUBJECT ANATOMY HASH...'
+        'PULLING NIMPH DIAGNOSTIC PROFILE...'
     ],
     measure: [
         'CALIBRATING OPTICAL DENSITY ARRAY...',
@@ -196,7 +194,7 @@ export const DIAGNOSTIC_POOLS = {
                 hud: { mode: 'alert', label: 'ARK CORE // ENIKK_AUTH' },
                 replies: [
                     { text: 'SYUEN: "WAIT- HOW DO YOU EVEN HAVE ACCESS TO THIS?!"', style: 'ceo-syuen', delay: 0.28 },
-                    { text: 'ENIKK: "I have provided access."', style: 'ceo-enikk', delay: 0.72 },
+                    { text: 'ENIKK: "I have provided access for this very important experiment."', style: 'ceo-enikk', delay: 0.72 },
                     { text: 'SYUEN: "...ugh- fine."', style: 'ceo-syuen', delay: 1.18 }
                 ]
             },
@@ -275,8 +273,8 @@ export const DIAGNOSTIC_POOLS = {
                 hud: { mode: 'outlier', label: 'ARK HQ // ANDERSEN_LIVE' },
                 replies: [
                     { text: 'MUSTANG: "Deputy Chief! Care to witness peak ENTERTAINMENT?!"', style: 'ceo-mustang', delay: 0.28 },
-                    { text: 'ANDERSEN: "Just stepped out of the shower, so make it quick. ...Not bad, Commander."', style: 'ceo-andersen', delay: 0.8 },
-                    { text: 'SYUEN: "PUT A SHIRT ON AND DO YOUR JOB!!"', style: 'ceo-syuen', delay: 1.28 }
+                    { text: 'ANDERSEN: "Just stepped out of the shower, so make it quick. ...heh, not bad."', style: 'ceo-andersen', delay: 0.8 },
+                    { text: 'SYUEN: "PUT A DAMN SHIRT ON AND DO YOUR JOB!!"', style: 'ceo-syuen', delay: 1.28 }
                 ]
             }
         ],
@@ -287,7 +285,7 @@ export const DIAGNOSTIC_POOLS = {
                 hud: { mode: 'outlier', label: 'ELYSION // TACTICAL_EVAL' },
                 replies: [
                     { text: 'INGRID: "Heh, pretty tactical, isn\'t it?"', style: 'ceo-ingrid', delay: 0.28 },
-                    { text: 'SYUEN: "What the fuck are you even talking about?!"', style: 'ceo-syuen', delay: 0.75 }
+                    { text: 'SYUEN: "What the FUCK are you EVEN talking about?!"', style: 'ceo-syuen', delay: 0.75 }
                 ]
             },
             {
@@ -335,7 +333,8 @@ export const DIAGNOSTIC_POOLS = {
                 replies: [
                     { text: 'SYUEN: "Ugh—are you doing this AGAIN?! That\'s not even an Ark Nikke!"', style: 'ceo-syuen', delay: 0.28 },
                     { text: 'ENIKK: "I have provided access. Please remain quiet, Syuen."', style: 'ceo-enikk', delay: 0.78 },
-                    { text: 'SYUEN: "...ugh."', style: 'ceo-syuen', delay: 1.24 }
+                    { text: 'SYUEN: "...ugh."', style: 'ceo-syuen', delay: 1.24 },
+                    { text: 'MUSTANG: "Commandeerr! You still banging Nikkes? MAGNIFIQUE!~"', style: 'ceo-ingrid', delay: 1.3}
                 ]
             },
             {
@@ -373,7 +372,7 @@ export const DIAGNOSTIC_POOLS = {
                 hud: { mode: 'outlier', label: 'GODDESS // SIGNAL_ECHO' },
                 replies: [
                     { text: 'ANDERSEN: "Not bad at all. Anyway, I\'ve got a meeting in five minutes."', style: 'ceo-andersen', delay: 0.28 },
-                    { text: 'LILIWEISS: "Ugh, there he goes again with the \'meeting in five\'..."', style: 'ceo-liliweiss', delay: 0.84 }
+                    { text: 'LILIWEISS: "Ugh, there he goes again..."', style: 'ceo-liliweiss', delay: 0.84 }
                 ]
             },
             {
@@ -393,7 +392,7 @@ export const DIAGNOSTIC_POOLS = {
                 hud: { mode: 'outlier', label: 'ARK // CEO_INTERCEPT' },
                 replies: [
                     { text: 'INGRID: "Woah, how do we even have biometrics for this unit? Very tactical."', style: 'ceo-ingrid', delay: 0.28 },
-                    { text: 'SYUEN: "STOP ENCOURAGING HIM!!"', style: 'ceo-syuen', delay: 0.75 }
+                    { text: 'SYUEN: "STOP ENCOURAGING HIM!!"', style: 'ceo-syuen', delay: 0.75 },
                 ]
             },
             {
@@ -471,10 +470,11 @@ export const DIAGNOSTIC_POOLS = {
         'CONTAINMENT ALERT // COUNTERS BUDGET REDIRECTED TO EXTRA TANKS.'
     ],
     rapunzelSelf: [
-        'UNREGISTERED CHALLENGER // A NEW CONTENDER ENTERS THE CHARTS!',
+        'AN UNREGISTERED CHALLENGER // NEW CONTENDER ENTERS THE CHARTS!',
         'SURFACE ANOMALY // GODDESS-ERA YIELD CHALLENGING ELEGG & ANIS.',
         'WARNING: SUBJECT THOUGHT PATTERNS EXCEEDING ARK MORALITY FILTERS.',
         'HOLY MOTHER OF OUTPUT // CONTAINMENT BLESSING REQUIRED IMMEDIATELY.',
+        'HOLY SHIT! THE OUTPUT // I\'M BUSSING ALL OVER MY SCREEN-',
         'PIONEER TELEMETRY SHOCK // ARK ANALYSTS DID NOT SEE THIS ONE COMING.',
         'DIVINE PAYLOAD DETECTED // ELEVATING SUBJECT TO TOP-TIER CONTENDER.'
     ],
@@ -484,19 +484,17 @@ export const DIAGNOSTIC_POOLS = {
         elegg: 'CRITICAL ANOMALY // ELEGG THRONE CHALLENGED BY BOTH ANIS & RAPUNZEL AT ONCE!!'
     },
     milkoffAdmin: [
-        'ADMIN: "ALL THREE OF YOU-COMMAND CENTER. NOW. WE ARE SETTLING THIS WITH AN INSANE MILKOFF."',
-        'ADMIN: "EMERGENCY SUMMONS: ELEGG, ANIS, RAPUNZEL TO THE COMMAND CENTER."',
-        'ADMIN: "THE NUMBERS ARE TOO CLOSE TO CALL. COMMAND CENTER, 10 MINUTES. BRING EXTRA CONTAINERS."'
+        'ADMIN: "EHM- ELEGG, ANIS, RAPUNZEL, COME TO THE COMMAND CENTER."',
+        'ADMIN: "COMMAND CENTER, 10 MINUTES. BRING EXTRA CONTAINERS."'
     ],
     humorous: [
-        'ANOMALOUS OUTPUT VECTOR DETECTED.',
         'SENSOR RECALIBRATION RECOMMENDED.',
         'DATA INTEGRITY: QUESTIONABLE.',
         'SCIENTIFIC RIGOR: TECHNICALLY NOMINAL.',
         'PLEASE DO NOT QUESTION THE METHODOLOGY.',
-        'CENTRAL GOVERNMENT AUDIT: INCONCLUSIVE.',
         'BIOLOGICAL PARAMETERS: MILDLY CONCERNING.',
         '...WHY IS THIS EVEN IN THE ARK DATABASE?',
+        'WHO WROTE THIS SHIT?!',
         'ADMIN COMMENT: "I\'LL HAVE TO SEE THE SUBJECT IN PERSON TO VERIFY THIS..."'
     ]
 };
