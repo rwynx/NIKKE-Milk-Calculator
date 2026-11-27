@@ -40,7 +40,16 @@ class App {
         this.memeTimeline = null;
         this.bgModalBuilt = false;
         this.memesEnabled = safeStorageGet(MEMES_STORAGE_KEY) !== 'off';
-        this.currentBg = safeStorageGet(SCENE_STORAGE_KEY) || 'Arboretum.png';
+        const savedBg = safeStorageGet(SCENE_STORAGE_KEY);
+        if (savedBg === '') {
+            this.currentBg = '';
+        } else if (savedBg && BACKGROUNDS.includes(savedBg)) {
+            this.currentBg = savedBg;
+        } else if (savedBg && BACKGROUNDS.includes(savedBg.replace(/\.png$/i, '.webp'))) {
+            this.currentBg = savedBg.replace(/\.png$/i, '.webp');
+        } else {
+            this.currentBg = 'Arboretum.webp';
+        }
 
         this.el = {
             charList: document.getElementById('character-list'),
