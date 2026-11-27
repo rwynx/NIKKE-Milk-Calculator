@@ -393,6 +393,23 @@ button, input {
     color: var(--ink-dim);
 }
 
+.btn-retry {
+    margin-top: 12px;
+    padding: 7px 14px;
+    background: var(--surface-raised);
+    border: 1px solid var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.btn-retry:hover:not(:disabled) {
+    background: var(--accent);
+    color: #0b0c0e;
+}
+
 /* CENTER PANEL: VIEWPORT */
 .viewport-bar {
     height: 52px;
@@ -1659,12 +1676,23 @@ button, input {
 
     .panel-browser {
         order: 2;
-        max-height: 360px;
+        height: 480px;
+        max-height: 68dvh;
+    }
+
+    .character-list {
+        min-height: 180px;
+        -webkit-overflow-scrolling: touch;
     }
 
     .panel-viewport {
         order: 1;
-        min-height: 62dvh;
+        height: 64dvh;
+        min-height: 420px;
+    }
+
+    .stage {
+        min-height: 360px;
     }
 
     .panel-analysis {

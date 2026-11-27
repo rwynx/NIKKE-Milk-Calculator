@@ -15,6 +15,14 @@ import {
 const SCENE_STORAGE_KEY = 'nikke_mc_scene';
 const MEMES_STORAGE_KEY = 'nikke_mc_memes';
 
+function safeStorageGet(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function safeStorageSet(key, val) {
+    try { localStorage.setItem(key, val); } catch {}
+}
+
 class App {
     constructor() {
         this.loader = new CharacterLoader();
@@ -31,8 +39,8 @@ class App {
         this.activeTimeline = null;
         this.memeTimeline = null;
         this.bgModalBuilt = false;
-        this.memesEnabled = localStorage.getItem(MEMES_STORAGE_KEY) !== 'off';
-        this.currentBg = localStorage.getItem(SCENE_STORAGE_KEY) || 'Arboretum.png';
+        this.memesEnabled = safeStorageGet(MEMES_STORAGE_KEY) !== 'off';
+        this.currentBg = safeStorageGet(SCENE_STORAGE_KEY) || 'Arboretum.png';
 
         this.el = {
             charList: document.getElementById('character-list'),
@@ -105,23 +113,59 @@ class App {
         this.applySceneBackground(this.currentBg, false);
 
         try {
-            const data = await this.loader.loadAllData();
-            this.characters = data.characters;
-            this.calculator = new Calculator(data.productionRules, data.characterProduction);
-
-            this.renderMfgFilters();
-            this.applyFilters();
-
-            if (this.characters.length > 0) {
-                const defaultChar = this.characters.find(c => c.id === 'c500_00') || this.characters[0];
-                this.selectCharacter(defaultChar.id, false);
-            }
+            await this.loadRegistry();
         } catch (error) {
             console.error('Initialization failed:', error);
-            this.clearLogs();
-            this.addLog('FATAL: UNABLE TO REACH ARK PERSONNEL DATABASE.', 'error');
-            this.el.charCount.textContent = 'OFFLINE';
+            this.showLoadError(error);
         }
+    }
+
+    async loadRegistry() {
+        this.el.charCount.textContent = 'SYNCING...';
+        const data = await this.loader.loadAllData();
+        this.characters = data.characters;
+        this.calculator = new Calculator(data.productionRules, data.characterProduction);
+
+        this.renderMfgFilters();
+        this.applyFilters();
+
+        if (this.characters.length > 0) {
+            const defaultChar = this.characters.find(c => c.id === 'c500_00') || this.characters[0];
+            this.selectCharacter(defaultChar.id, false);
+        }
+    }
+
+    showLoadError(error) {
+        this.clearLogs();
+        this.addLog('FATAL: UNABLE TO REACH ARK PERSONNEL DATABASE.', 'error');
+        if (error?.message) {
+            this.addLog(`DETAIL: ${error.message}`, 'warning');
+        }
+        this.el.charCount.textContent = 'OFFLINE';
+        this.el.subjectName.textContent = 'REGISTRY OFFLINE';
+
+        this.el.charList.innerHTML = '';
+        const box = document.createElement('div');
+        box.className = 'char-empty';
+        box.textContent = 'UNABLE TO LOAD NKAS REGISTRY';
+
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn-retry';
+        retry.textContent = 'RETRY CONNECTION';
+        retry.addEventListener('click', async () => {
+            retry.disabled = true;
+            retry.textContent = 'RETRYING...';
+            try {
+                await this.loadRegistry();
+            } catch (err) {
+                this.showLoadError(err);
+            }
+        });
+
+        box.appendChild(document.createElement('br'));
+        box.appendChild(retry);
+        this.el.charList.appendChild(box);
     }
 
     bindEvents() {
@@ -147,7 +191,7 @@ class App {
 
         this.el.btnMemes.addEventListener('click', () => {
             this.memesEnabled = !this.memesEnabled;
-            localStorage.setItem(MEMES_STORAGE_KEY, this.memesEnabled ? 'on' : 'off');
+            safeStorageSet(MEMES_STORAGE_KEY, this.memesEnabled ? 'on' : 'off');
             if (!this.memesEnabled) this.stopMemeOverlay();
             this.sfx.click();
             this.updateMemesButton();
@@ -451,7 +495,7 @@ class App {
 
         if (boostedMeme && mfgKey === 'TETRA') {
             const memeEvents = pool.filter(ev => ev.replies.some(r => r.meme === 'mustang'));
-            if (memeEvents.length > 0 && Math.random() < 0.68) {
+            if (memeEvents.length > 0 && Math.random() < 0.46) {
                 chosen = this.pick(memeEvents);
             }
         } else if (isPilgrim) {
@@ -508,7 +552,11 @@ class App {
 
         const isTitan = char.isElegg || char.isAnis || char.isRapunzel;
         const milkoffThreshold = char.isAnis && !char.isAnisStar && char.id === 'c012_00' ? 12.2 : 15.0;
-        const milkoffTriggered = isTitan && result.output >= milkoffThreshold && Math.random() < 0.52;
+        const milkoffTriggered =
+            !ceoHasMeme &&
+            isTitan &&
+            result.output >= milkoffThreshold &&
+            Math.random() < 0.35;
 
         let rivalryTriggered = false;
         let rivalryLine = this.pick(DIAGNOSTIC_POOLS.measure);
@@ -535,12 +583,12 @@ class App {
             rivalryTriggered = true;
             rivalryLine = this.pick(DIAGNOSTIC_POOLS.eleggSelf);
             rivalryHudLabel = 'PRIMARY // ELEGG_BASELINE';
-            if (!ceoHasMeme && Math.random() < 0.68) rivalryMeme = 'elegg';
+            if (!ceoHasMeme && Math.random() < 0.45) rivalryMeme = 'elegg';
         } else if (char.isAnisStar) {
             rivalryTriggered = true;
             rivalryLine = this.pick(DIAGNOSTIC_POOLS.anisStarSelf);
             rivalryHudLabel = 'ARCH-NEMESIS // STAR_ANOMALY';
-            if (!ceoHasMeme && Math.random() < 0.72) rivalryMeme = 'anis';
+            if (!ceoHasMeme && Math.random() < 0.48) rivalryMeme = 'anis';
             rivalryFollowUp = [
                 {
                     text: 'ADMIN OVERRIDE: RESULTS LOGGED UNDER PROTEST. ELEGG STILL FAVORITE.',
@@ -552,12 +600,12 @@ class App {
             rivalryTriggered = true;
             rivalryLine = this.pick(DIAGNOSTIC_POOLS.anisSelf);
             rivalryHudLabel = 'RIVALRY // ANIS_CLASS';
-            if (!ceoHasMeme && Math.random() < 0.68) rivalryMeme = 'anis';
+            if (!ceoHasMeme && Math.random() < 0.45) rivalryMeme = 'anis';
         } else if (char.isRapunzel) {
             rivalryTriggered = true;
             rivalryLine = this.pick(DIAGNOSTIC_POOLS.rapunzelSelf);
             rivalryHudLabel = 'NEW CONTENDER // SURFACE_ANOMALY';
-            if (!ceoHasMeme && Math.random() < 0.68) rivalryMeme = 'rapunzel';
+            if (!ceoHasMeme && Math.random() < 0.45) rivalryMeme = 'rapunzel';
         } else if (Math.random() < 0.5) {
             rivalryTriggered = true;
             const useAnisRef = Math.random() < 0.35;
@@ -606,6 +654,7 @@ class App {
         ];
 
         const progressState = { value: 0 };
+        let memePlayedThisRun = false;
         const tl = gsap.timeline({
             onComplete: () => this.finalizeDiagnostic(result, rivalryTriggered, milkoffTriggered)
         });
@@ -621,8 +670,9 @@ class App {
                 ease: 'power1.out',
                 onStart: () => {
                     this.addLog(stage.msg, stage.type || 'normal');
-                    const showMeme = Boolean(stage.meme && this.memesEnabled);
+                    const showMeme = Boolean(stage.meme && this.memesEnabled && !memePlayedThisRun);
                     if (showMeme) {
+                        memePlayedThisRun = true;
                         this.sfx.playVineBoom();
                         this.playMemeOverlay(stage.meme);
                     }
@@ -644,13 +694,13 @@ class App {
                 stage.replies.forEach(reply => {
                     tl.call(() => {
                         this.addLog(reply.text, reply.style);
-                        if (reply.vineBoom && this.memesEnabled) {
-                            this.sfx.playVineBoom();
+                        const triggerMeme = Boolean(reply.meme && this.memesEnabled && !memePlayedThisRun);
+                        if (triggerMeme) {
+                            memePlayedThisRun = true;
+                            if (reply.vineBoom) this.sfx.playVineBoom();
+                            this.playMemeOverlay(reply.meme);
                         } else {
                             this.sfx.alert();
-                        }
-                        if (reply.meme && this.memesEnabled) {
-                            this.playMemeOverlay(reply.meme);
                         }
                     }, null, stage.t + reply.delay);
                 });
@@ -788,7 +838,7 @@ class App {
 
     applySceneBackground(filename, persist = true) {
         this.currentBg = filename;
-        if (persist) localStorage.setItem(SCENE_STORAGE_KEY, filename);
+        if (persist) safeStorageSet(SCENE_STORAGE_KEY, filename);
 
         if (!filename) {
             this.el.sceneBg.style.backgroundImage = 'none';
@@ -893,6 +943,12 @@ class App {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+const bootApp = () => {
     new App();
-});
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootApp, { once: true });
+} else {
+    bootApp();
+}

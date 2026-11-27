@@ -1,17 +1,28 @@
 const STORAGE_KEY = 'nikke_mc_sfx';
 
+function safeStorageGet(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function safeStorageSet(key, val) {
+    try { localStorage.setItem(key, val); } catch {}
+}
+
 export class SoundFX {
     constructor() {
         this.ctx = null;
-        this.enabled = localStorage.getItem(STORAGE_KEY) !== 'off';
-        this.vineBoomAudio = new Audio('./assets/sound/vine-boom.mp3');
-        this.vineBoomAudio.preload = 'auto';
-        this.vineBoomAudio.volume = 0.26;
+        this.enabled = safeStorageGet(STORAGE_KEY) !== 'off';
+        this.vineBoomAudio = null;
+        try {
+            this.vineBoomAudio = new Audio('./assets/sound/vine-boom.mp3');
+            this.vineBoomAudio.preload = 'auto';
+            this.vineBoomAudio.volume = 0.26;
+        } catch {}
     }
 
     toggle() {
         this.enabled = !this.enabled;
-        localStorage.setItem(STORAGE_KEY, this.enabled ? 'on' : 'off');
+        safeStorageSet(STORAGE_KEY, this.enabled ? 'on' : 'off');
         if (this.enabled) this.click();
         return this.enabled;
     }
@@ -80,7 +91,7 @@ export class SoundFX {
     }
 
     playVineBoom() {
-        if (!this.enabled) return;
+        if (!this.enabled || !this.vineBoomAudio) return;
         try {
             this.vineBoomAudio.currentTime = 0;
             this.vineBoomAudio.play().catch(() => {});
