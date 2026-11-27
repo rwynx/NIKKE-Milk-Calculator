@@ -1,0 +1,898 @@
+import { CharacterLoader } from './character-loader.js';
+import { Calculator } from './calculator.js';
+import { Renderer } from './renderer.js';
+import { BiometricScanner } from './scanner.js';
+import { SoundFX } from './sfx.js';
+import {
+    BACKGROUNDS,
+    MANUFACTURERS,
+    NKAS_THUMB_BASE,
+    DIAGNOSTIC_POOLS,
+    MUSTANG_MEME_BOOST_IDS,
+    MEME_ASSETS
+} from './constants.js';
+
+const SCENE_STORAGE_KEY = 'nikke_mc_scene';
+const MEMES_STORAGE_KEY = 'nikke_mc_memes';
+
+class App {
+    constructor() {
+        this.loader = new CharacterLoader();
+        this.calculator = null;
+        this.sfx = new SoundFX();
+
+        this.characters = [];
+        this.filteredCharacters = [];
+        this.currentCharacter = null;
+        this.lastReport = null;
+        this.activeMfgFilter = 'ALL';
+        this.searchQuery = '';
+        this.isScanning = false;
+        this.activeTimeline = null;
+        this.memeTimeline = null;
+        this.bgModalBuilt = false;
+        this.memesEnabled = localStorage.getItem(MEMES_STORAGE_KEY) !== 'off';
+        this.currentBg = localStorage.getItem(SCENE_STORAGE_KEY) || 'Arboretum.png';
+
+        this.el = {
+            charList: document.getElementById('character-list'),
+            charSearch: document.getElementById('character-search'),
+            charCount: document.getElementById('character-count'),
+            mfgFilters: document.getElementById('mfg-filters'),
+            btnRandom: document.getElementById('btn-random'),
+
+            sceneBg: document.getElementById('scene-background'),
+            btnSceneBg: document.getElementById('btn-scene-bg'),
+            sceneBgThumb: document.getElementById('scene-bg-thumb'),
+            sceneBgName: document.getElementById('current-scene-name'),
+            bgModal: document.getElementById('bg-modal'),
+            bgModalClose: document.getElementById('bg-modal-close'),
+            bgSearch: document.getElementById('bg-search'),
+            bgCount: document.getElementById('bg-count'),
+            bgGrid: document.getElementById('bg-grid'),
+            btnAbout: document.getElementById('btn-about'),
+            aboutModal: document.getElementById('about-modal'),
+            aboutModalClose: document.getElementById('about-modal-close'),
+
+            subjectName: document.getElementById('viewer-subject-name'),
+            subjectId: document.getElementById('viewer-subject-id'),
+            viewerLoader: document.getElementById('viewer-loader'),
+            memeOverlay: document.getElementById('meme-overlay'),
+            memeImage: document.getElementById('meme-image'),
+            zoomReadout: document.getElementById('btn-zoom-reset'),
+            btnReact: document.getElementById('btn-react'),
+
+            btnSfx: document.getElementById('btn-sfx'),
+            btnMemes: document.getElementById('btn-memes'),
+            terminalEl: document.querySelector('.terminal'),
+            terminalLog: document.getElementById('terminal-log'),
+            progressRow: document.getElementById('terminal-progress-row'),
+            progressFill: document.getElementById('terminal-progress-fill'),
+            progressText: document.getElementById('terminal-progress-text'),
+
+            mfgCard: document.getElementById('mfg-card'),
+            mfgIcon: document.getElementById('mfg-icon'),
+            outMfg: document.getElementById('out-mfg'),
+            outSquad: document.getElementById('out-squad'),
+            outDaily: document.getElementById('out-daily'),
+            outTier: document.getElementById('out-tier'),
+            outConf: document.getElementById('out-conf'),
+            outRange: document.getElementById('out-range'),
+
+            btnRun: document.getElementById('btn-run'),
+            btnCopy: document.getElementById('btn-copy')
+        };
+
+        this.scanner = new BiometricScanner(document.getElementById('biometric-scan-layer'));
+        this.renderer = new Renderer('player-container', 'fallback-image', {
+            onZoomChange: (pct) => {
+                this.el.zoomReadout.textContent = `${pct}%`;
+            },
+            onLoadStateChange: (state) => {
+                this.el.viewerLoader.classList.toggle('visible', state === 'loading');
+            },
+            onPoke: () => this.sfx.click()
+        });
+
+        this.sortedBackgrounds = this.sortBackgrounds([...BACKGROUNDS]);
+        this.init();
+    }
+
+    async init() {
+        this.bindEvents();
+        this.updateSfxButton();
+        this.updateMemesButton();
+        this.applySceneBackground(this.currentBg, false);
+
+        try {
+            const data = await this.loader.loadAllData();
+            this.characters = data.characters;
+            this.calculator = new Calculator(data.productionRules, data.characterProduction);
+
+            this.renderMfgFilters();
+            this.applyFilters();
+
+            if (this.characters.length > 0) {
+                const defaultChar = this.characters.find(c => c.id === 'c500_00') || this.characters[0];
+                this.selectCharacter(defaultChar.id, false);
+            }
+        } catch (error) {
+            console.error('Initialization failed:', error);
+            this.clearLogs();
+            this.addLog('FATAL: UNABLE TO REACH ARK PERSONNEL DATABASE.', 'error');
+            this.el.charCount.textContent = 'OFFLINE';
+        }
+    }
+
+    bindEvents() {
+        this.el.charSearch.addEventListener('input', (e) => {
+            this.searchQuery = e.target.value.trim().toLowerCase();
+            this.applyFilters();
+        });
+
+        this.el.btnRandom.addEventListener('click', () => this.selectRandomCharacter());
+        this.el.btnRun.addEventListener('click', () => this.runDiagnostic());
+        this.el.btnCopy.addEventListener('click', () => this.copyReport());
+
+        this.el.btnReact.addEventListener('click', () => {
+            if (this.renderer.playClickAnimation()) {
+                this.sfx.click();
+            }
+        });
+
+        this.el.btnSfx.addEventListener('click', () => {
+            this.sfx.toggle();
+            this.updateSfxButton();
+        });
+
+        this.el.btnMemes.addEventListener('click', () => {
+            this.memesEnabled = !this.memesEnabled;
+            localStorage.setItem(MEMES_STORAGE_KEY, this.memesEnabled ? 'on' : 'off');
+            if (!this.memesEnabled) this.stopMemeOverlay();
+            this.sfx.click();
+            this.updateMemesButton();
+        });
+
+        this.el.btnSceneBg.addEventListener('click', () => this.openBgModal());
+        this.el.bgModalClose.addEventListener('click', () => this.closeBgModal());
+        this.el.bgModal.addEventListener('click', (e) => {
+            if (e.target === this.el.bgModal) this.closeBgModal();
+        });
+        this.el.bgSearch.addEventListener('input', () => this.filterBgCards());
+
+        this.el.btnAbout.addEventListener('click', () => this.openAboutModal());
+        this.el.aboutModalClose.addEventListener('click', () => this.closeAboutModal());
+        this.el.aboutModal.addEventListener('click', (e) => {
+            if (e.target === this.el.aboutModal) this.closeAboutModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const modalOpen =
+                this.el.bgModal.classList.contains('active') ||
+                this.el.aboutModal.classList.contains('active');
+
+            if (e.key === 'Escape' && modalOpen) {
+                this.closeBgModal();
+                this.closeAboutModal();
+                return;
+            }
+
+            const typing =
+                document.activeElement === this.el.charSearch ||
+                document.activeElement === this.el.bgSearch;
+            if (e.key === '/' && !typing && !modalOpen) {
+                e.preventDefault();
+                this.el.charSearch.focus();
+            } else if ((e.key === 'r' || e.key === 'R') && !typing && !e.ctrlKey && !e.metaKey && !modalOpen) {
+                this.selectRandomCharacter();
+            }
+        });
+    }
+
+    updateSfxButton() {
+        this.el.btnSfx.textContent = this.sfx.enabled ? 'SFX // ON' : 'SFX // OFF';
+        this.el.btnSfx.classList.toggle('muted', !this.sfx.enabled);
+    }
+
+    updateMemesButton() {
+        this.el.btnMemes.textContent = this.memesEnabled ? 'MEMES // ON' : 'MEMES // OFF';
+        this.el.btnMemes.classList.toggle('muted', !this.memesEnabled);
+    }
+
+    renderMfgFilters() {
+        const keys = ['ALL', 'ELYSION', 'MISSILIS', 'TETRA', 'PILGRIM', 'ABNORMAL'];
+        this.el.mfgFilters.innerHTML = '';
+
+        keys.forEach(key => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'mfg-pill' + (key === this.activeMfgFilter ? ' active' : '');
+            btn.dataset.mfg = key;
+            btn.textContent = key === 'ALL' ? 'ALL' : MANUFACTURERS[key].short;
+            if (key !== 'ALL') {
+                btn.style.setProperty('--pill-accent', MANUFACTURERS[key].color);
+                btn.title = MANUFACTURERS[key].label;
+            }
+            btn.addEventListener('click', () => {
+                this.sfx.click();
+                this.activeMfgFilter = key;
+                this.el.mfgFilters.querySelectorAll('.mfg-pill').forEach(p => {
+                    p.classList.toggle('active', p.dataset.mfg === key);
+                });
+                this.applyFilters();
+            });
+            this.el.mfgFilters.appendChild(btn);
+        });
+    }
+
+    applyFilters() {
+        const q = this.searchQuery;
+        this.filteredCharacters = this.characters.filter(c => {
+            const mfgMatch = this.activeMfgFilter === 'ALL' || c.manufacturerKey === this.activeMfgFilter;
+            if (!mfgMatch) return false;
+            if (!q) return true;
+            return (
+                c.displayName.toLowerCase().includes(q) ||
+                c.squad.toLowerCase().includes(q) ||
+                c.id.toLowerCase().includes(q)
+            );
+        });
+
+        this.el.charCount.textContent = `${String(this.filteredCharacters.length).padStart(3, '0')} / ${this.characters.length}`;
+        this.renderCharacterList(this.filteredCharacters);
+    }
+
+    renderCharacterList(chars) {
+        const frag = document.createDocumentFragment();
+
+        if (chars.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'char-empty';
+            empty.textContent = 'NO MATCHING SUBJECTS';
+            frag.appendChild(empty);
+        } else {
+            chars.forEach(char => {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'char-item';
+                if (this.currentCharacter?.id === char.id) item.classList.add('active');
+                item.dataset.id = char.id;
+
+                const mfg = MANUFACTURERS[char.manufacturerKey];
+                if (mfg) item.style.setProperty('--row-accent', mfg.color);
+
+                const img = document.createElement('img');
+                img.className = 'char-thumb';
+                img.loading = 'lazy';
+                img.decoding = 'async';
+                img.alt = '';
+                img.src = `${NKAS_THUMB_BASE}/si_${char.id}_s.png`;
+                img.onerror = () => img.classList.add('broken');
+
+                const meta = document.createElement('div');
+                meta.className = 'char-meta';
+
+                const name = document.createElement('span');
+                name.className = 'char-name';
+                name.textContent = char.displayName;
+
+                const sub = document.createElement('span');
+                sub.className = 'char-sub';
+                sub.textContent = `${mfg ? mfg.short : 'UNK'} // ${char.squad}`;
+
+                meta.append(name, sub);
+                item.append(img, meta);
+                item.addEventListener('click', () => this.selectCharacter(char.id, true));
+                frag.appendChild(item);
+            });
+        }
+
+        this.el.charList.innerHTML = '';
+        this.el.charList.appendChild(frag);
+    }
+
+    selectRandomCharacter() {
+        if (this.isScanning) return;
+        const pool = this.filteredCharacters.length > 0 ? this.filteredCharacters : this.characters;
+        if (pool.length === 0) return;
+
+        let pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && pick.id === this.currentCharacter?.id) {
+            pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+        }
+
+        this.selectCharacter(pick.id, true);
+        const row = this.el.charList.querySelector(`.char-item[data-id="${pick.id}"]`);
+        row?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    selectCharacter(id, withSound = true) {
+        if (this.isScanning) return;
+        const char = this.characters.find(c => c.id === id);
+        if (!char) return;
+
+        if (withSound) this.sfx.select();
+        this.currentCharacter = char;
+        this.lastReport = null;
+
+        this.el.charList.querySelectorAll('.char-item').forEach(el => {
+            el.classList.toggle('active', el.dataset.id === id);
+        });
+
+        this.renderer.renderCharacter(char);
+        this.el.subjectName.textContent = char.displayName;
+        this.el.subjectId.textContent = `ID // ${char.id.toUpperCase()}`;
+
+        const mfg = MANUFACTURERS[char.manufacturerKey];
+        this.el.outMfg.textContent = char.manufacturer;
+        this.el.outSquad.textContent = char.squad;
+        this.el.mfgCard.style.setProperty('--mfg-accent', mfg ? mfg.color : '#8a8f98');
+
+        if (mfg) {
+            this.el.mfgIcon.src = mfg.icon;
+            this.el.mfgIcon.style.display = 'block';
+        } else {
+            this.el.mfgIcon.style.display = 'none';
+        }
+
+        this.resetAnalysisUI(char);
+    }
+
+    resetAnalysisUI(char) {
+        this.scanner.stop(true);
+        this.stopMemeOverlay();
+        this.el.progressRow.classList.remove('visible');
+        this.el.progressFill.style.width = '0%';
+        this.el.progressText.textContent = '00%';
+
+        this.el.outDaily.textContent = '--.-- L';
+        this.el.outDaily.classList.remove('has-result');
+        this.el.outTier.textContent = 'STANDBY';
+        this.el.outTier.className = 'tier-badge';
+        this.el.outConf.textContent = '--.-%';
+        this.el.outRange.textContent = '--';
+
+        this.el.btnCopy.disabled = true;
+        this.el.btnCopy.textContent = 'COPY REPORT';
+        this.clearLogs();
+
+        if (char.restricted || char.specialTerminalMessage) {
+            this.el.terminalEl.classList.add('is-restricted');
+            this.el.btnRun.classList.add('is-denied');
+            this.addLog('ACCESS RESTRICTED // CENTRAL GOVERNMENT BLOCK', 'error');
+            this.addLog(char.specialTerminalMessage, 'error');
+            this.el.btnRun.disabled = true;
+            this.el.btnRun.textContent = 'ACCESS DENIED';
+        } else {
+            this.el.terminalEl.classList.remove('is-restricted');
+            this.el.btnRun.classList.remove('is-denied');
+            this.addLog(`SUBJECT LOADED: ${char.displayName.toUpperCase()} [${char.id.toUpperCase()}]`);
+            this.addLog('READY. AWAITING DIAGNOSTIC COMMAND.');
+            this.el.btnRun.disabled = false;
+            this.el.btnRun.textContent = 'RUN DIAGNOSTIC';
+        }
+    }
+
+    pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    addLog(msg, type = 'normal') {
+        const li = document.createElement('li');
+        if (type !== 'normal') li.classList.add(type);
+
+        const prefix = document.createElement('span');
+        prefix.className = 'log-prefix';
+        prefix.textContent =
+            type === 'error' ? '!' :
+            type.startsWith('ceo-') ? '>>' :
+            type === 'warning' ? '*' : '>';
+
+        const text = document.createElement('span');
+        text.textContent = msg;
+
+        li.append(prefix, text);
+        this.el.terminalLog.appendChild(li);
+        this.el.terminalLog.parentElement.scrollTop = this.el.terminalLog.parentElement.scrollHeight;
+    }
+
+    clearLogs() {
+        this.el.terminalLog.innerHTML = '';
+    }
+
+    playMemeOverlay(memeKey = 'mustang') {
+        if (!this.memesEnabled) return;
+        const entry = MEME_ASSETS[memeKey] || MEME_ASSETS.mustang;
+        const src = Array.isArray(entry) ? this.pick(entry) : entry;
+        this.stopMemeOverlay();
+        this.el.memeImage.src = src;
+        this.el.memeOverlay.classList.add('active');
+
+        gsap.set(this.el.memeOverlay, { opacity: 0 });
+        gsap.set(this.el.memeImage, { scale: 0.28 });
+
+        // Loom in from center -> short hold -> snappy fade out (~2.25s total)
+        this.memeTimeline = gsap.timeline({
+            onComplete: () => this.stopMemeOverlay()
+        });
+
+        this.memeTimeline
+            .to(this.el.memeOverlay, { opacity: 0.94, duration: 0.75, ease: 'power2.out' }, 0)
+            .to(this.el.memeImage, { scale: 1.0, duration: 1.0, ease: 'power2.out' }, 0)
+            .to(this.el.memeImage, { scale: 1.05, duration: 0.6, ease: 'none' }, 1.0)
+            .to(this.el.memeOverlay, { opacity: 0, duration: 0.65, ease: 'power2.in' }, 1.6)
+            .to(this.el.memeImage, { scale: 1.1, duration: 0.65, ease: 'power2.in' }, 1.6);
+    }
+
+    stopMemeOverlay() {
+        if (this.memeTimeline) {
+            this.memeTimeline.kill();
+            this.memeTimeline = null;
+        }
+        gsap.set(this.el.memeOverlay, { opacity: 0 });
+        this.el.memeOverlay.classList.remove('active');
+    }
+
+    pickCeoEvent(char) {
+        const mfgKey = char.manufacturerKey;
+        const boostedMeme = MUSTANG_MEME_BOOST_IDS.has(char.id);
+        const bigThree = mfgKey === 'MISSILIS' || mfgKey === 'TETRA' || mfgKey === 'ELYSION';
+        const isPilgrim = mfgKey === 'PILGRIM';
+
+        const chance = boostedMeme ? 0.92 : (bigThree ? 0.82 : (isPilgrim ? 0.34 : 0.28));
+        if (Math.random() > chance) return null;
+
+        const pool = bigThree
+            ? DIAGNOSTIC_POOLS.ceoEvents[mfgKey]
+            : (isPilgrim ? DIAGNOSTIC_POOLS.ceoEvents.PILGRIM : DIAGNOSTIC_POOLS.ceoEvents.OTHER);
+        if (!pool) return null;
+
+        let chosen = null;
+
+        if (boostedMeme && mfgKey === 'TETRA') {
+            const memeEvents = pool.filter(ev => ev.replies.some(r => r.meme === 'mustang'));
+            if (memeEvents.length > 0 && Math.random() < 0.68) {
+                chosen = this.pick(memeEvents);
+            }
+        } else if (isPilgrim) {
+            const andersenEvents = pool.filter(ev => ev.replies.some(r => r.style === 'ceo-andersen'));
+            if (andersenEvents.length > 0 && Math.random() < 0.68) {
+                chosen = this.pick(andersenEvents);
+            }
+        }
+
+        if (!chosen) chosen = this.pick(pool);
+
+        const hasAndersen = chosen.replies.some(r => r.style === 'ceo-andersen');
+        const hasLiliweiss = chosen.replies.some(r => r.style === 'ceo-liliweiss');
+        if (hasAndersen && !hasLiliweiss && Math.random() < 0.55) {
+            const lastDelay = Math.max(...chosen.replies.map(r => r.delay));
+            return {
+                ...chosen,
+                replies: [
+                    ...chosen.replies,
+                    {
+                        text: this.pick(DIAGNOSTIC_POOLS.liliweissCameos),
+                        style: 'ceo-liliweiss',
+                        delay: lastDelay + 0.46
+                    }
+                ]
+            };
+        }
+
+        return chosen;
+    }
+
+    runDiagnostic() {
+        if (!this.currentCharacter || !this.calculator || this.isScanning) return;
+
+        this.isScanning = true;
+        this.lastReport = null;
+        this.el.btnCopy.disabled = true;
+        this.el.btnRun.disabled = true;
+        this.el.btnRun.textContent = 'SCANNING...';
+        this.clearLogs();
+
+        this.sfx.scanStart();
+        this.renderer.playClickAnimation();
+        this.scanner.start(this.currentCharacter.id);
+
+        this.el.progressRow.classList.add('visible');
+        this.el.progressFill.style.width = '0%';
+        this.el.progressText.textContent = '00%';
+
+        const char = this.currentCharacter;
+        const result = this.calculator.runDiagnostic(char);
+        const ceoEvent = this.pickCeoEvent(char);
+        const ceoHasMeme = Boolean(ceoEvent?.replies?.some(r => r.meme));
+
+        const isTitan = char.isElegg || char.isAnis || char.isRapunzel;
+        const milkoffThreshold = char.isAnis && !char.isAnisStar && char.id === 'c012_00' ? 12.2 : 15.0;
+        const milkoffTriggered = isTitan && result.output >= milkoffThreshold && Math.random() < 0.52;
+
+        let rivalryTriggered = false;
+        let rivalryLine = this.pick(DIAGNOSTIC_POOLS.measure);
+        let rivalryHudLabel = null;
+        let rivalryHudMode = 'outlier';
+        let rivalryFollowUp = null;
+        let rivalryMeme = null;
+
+        if (milkoffTriggered) {
+            const titanKey = char.isRapunzel ? 'rapunzel' : (char.isAnis ? 'anis' : 'elegg');
+            rivalryTriggered = true;
+            rivalryLine = DIAGNOSTIC_POOLS.milkoffAlerts[titanKey];
+            rivalryHudLabel = 'SHOWDOWN // INSANE_MILKOFF';
+            rivalryHudMode = 'alert';
+            rivalryMeme = 'milkoff';
+            rivalryFollowUp = [
+                {
+                    text: this.pick(DIAGNOSTIC_POOLS.milkoffAdmin),
+                    style: 'ceo-admin',
+                    delay: 0.34
+                }
+            ];
+        } else if (char.isElegg) {
+            rivalryTriggered = true;
+            rivalryLine = this.pick(DIAGNOSTIC_POOLS.eleggSelf);
+            rivalryHudLabel = 'PRIMARY // ELEGG_BASELINE';
+            if (!ceoHasMeme && Math.random() < 0.68) rivalryMeme = 'elegg';
+        } else if (char.isAnisStar) {
+            rivalryTriggered = true;
+            rivalryLine = this.pick(DIAGNOSTIC_POOLS.anisStarSelf);
+            rivalryHudLabel = 'ARCH-NEMESIS // STAR_ANOMALY';
+            if (!ceoHasMeme && Math.random() < 0.72) rivalryMeme = 'anis';
+            rivalryFollowUp = [
+                {
+                    text: 'ADMIN OVERRIDE: RESULTS LOGGED UNDER PROTEST. ELEGG STILL FAVORITE.',
+                    style: 'warning',
+                    delay: 0.28
+                }
+            ];
+        } else if (char.isAnis) {
+            rivalryTriggered = true;
+            rivalryLine = this.pick(DIAGNOSTIC_POOLS.anisSelf);
+            rivalryHudLabel = 'RIVALRY // ANIS_CLASS';
+            if (!ceoHasMeme && Math.random() < 0.68) rivalryMeme = 'anis';
+        } else if (char.isRapunzel) {
+            rivalryTriggered = true;
+            rivalryLine = this.pick(DIAGNOSTIC_POOLS.rapunzelSelf);
+            rivalryHudLabel = 'NEW CONTENDER // SURFACE_ANOMALY';
+            if (!ceoHasMeme && Math.random() < 0.68) rivalryMeme = 'rapunzel';
+        } else if (Math.random() < 0.5) {
+            rivalryTriggered = true;
+            const useAnisRef = Math.random() < 0.35;
+            rivalryLine = this.pick(useAnisRef ? DIAGNOSTIC_POOLS.anisCompare : DIAGNOSTIC_POOLS.eleggCompare);
+            rivalryHudLabel = useAnisRef ? 'REF // ELEGG_VS_ANIS' : 'REF // ELEGG_BENCHMARK';
+        }
+
+        const mfgQuery = {
+            MISSILIS: 'QUERYING MISSILIS INDUSTRY ARCHIVES...',
+            TETRA: 'CONNECTING TO TETRA LINE DATABASE...',
+            ELYSION: 'ACCESSING ELYSION MEDICAL RECORDS...',
+            PILGRIM: 'SCANNING SURFACE RECON CACHE...',
+            ABNORMAL: 'DECODING NON-STANDARD BIO-SIGNATURE...'
+        }[char.manufacturerKey] || 'CROSS-CHECKING MANUFACTURER RECORDS...';
+
+        const stages = [
+            { p: 8,  t: 0.0,  msg: this.pick(DIAGNOSTIC_POOLS.init) },
+            { p: 18, t: 0.45, msg: mfgQuery },
+            { p: 28, t: 0.9,  msg: this.pick(DIAGNOSTIC_POOLS.identify) },
+            {
+                p: 38,
+                t: 1.4,
+                msg: ceoEvent
+                    ? ceoEvent.header
+                    : (char.manufacturerKey === 'PILGRIM'
+                        ? 'NO ARK MANUFACTURER RECORD // SURFACE TELEMETRY ONLY.'
+                        : 'MANUFACTURER PARAMETERS VERIFIED.'),
+                replies: ceoEvent ? ceoEvent.replies : null,
+                type: ceoEvent ? ceoEvent.headerType : 'normal',
+                hudAlert: ceoEvent ? ceoEvent.hud : null
+            },
+            { p: 52, t: 3.15, msg: this.pick(DIAGNOSTIC_POOLS.measure) },
+            { p: 64, t: 3.6,  msg: this.pick(DIAGNOSTIC_POOLS.calc) },
+            {
+                p: 76,
+                t: 4.05,
+                msg: rivalryLine,
+                replies: rivalryFollowUp,
+                meme: rivalryMeme,
+                type: milkoffTriggered ? 'error' : (rivalryTriggered ? 'warning' : 'normal'),
+                hudAlert: rivalryHudLabel ? { mode: rivalryHudMode, label: rivalryHudLabel } : null
+            },
+            { p: 88, t: 4.65, msg: this.pick(DIAGNOSTIC_POOLS.humorous), type: 'warning' },
+            { p: 96, t: 5.1,  msg: 'COMPILING CENTRAL GOVERNMENT REPORT...' },
+            { p: 100, t: 5.45, msg: 'DIAGNOSTIC COMPLETE.', type: 'success' }
+        ];
+
+        const progressState = { value: 0 };
+        const tl = gsap.timeline({
+            onComplete: () => this.finalizeDiagnostic(result, rivalryTriggered, milkoffTriggered)
+        });
+        this.activeTimeline = tl;
+
+        stages.forEach((stage, i) => {
+            const prevTime = i === 0 ? 0 : stages[i - 1].t;
+            const dur = Math.max(0.15, stage.t - prevTime);
+
+            tl.to(progressState, {
+                value: stage.p,
+                duration: dur,
+                ease: 'power1.out',
+                onStart: () => {
+                    this.addLog(stage.msg, stage.type || 'normal');
+                    const showMeme = Boolean(stage.meme && this.memesEnabled);
+                    if (showMeme) {
+                        this.sfx.playVineBoom();
+                        this.playMemeOverlay(stage.meme);
+                    }
+                    if (stage.hudAlert) {
+                        this.scanner.triggerAlert(stage.hudAlert.mode, stage.hudAlert.label);
+                        if (!showMeme) this.sfx.alert();
+                    } else if (!showMeme) {
+                        this.sfx.scanTick();
+                    }
+                },
+                onUpdate: () => {
+                    const pct = Math.round(progressState.value);
+                    this.el.progressFill.style.width = `${pct}%`;
+                    this.el.progressText.textContent = `${String(pct).padStart(2, '0')}%`;
+                }
+            }, stage.t);
+
+            if (stage.replies) {
+                stage.replies.forEach(reply => {
+                    tl.call(() => {
+                        this.addLog(reply.text, reply.style);
+                        if (reply.vineBoom && this.memesEnabled) {
+                            this.sfx.playVineBoom();
+                        } else {
+                            this.sfx.alert();
+                        }
+                        if (reply.meme && this.memesEnabled) {
+                            this.playMemeOverlay(reply.meme);
+                        }
+                    }, null, stage.t + reply.delay);
+                });
+            }
+        });
+    }
+
+    finalizeDiagnostic(result, eleggTriggered, milkoffTriggered = false) {
+        const char = this.currentCharacter;
+
+        this.scanner.stop(false);
+        this.sfx.complete();
+
+        this.el.outDaily.classList.add('has-result');
+        const counter = { val: 0 };
+
+        gsap.to(counter, {
+            val: result.output,
+            duration: 0.95,
+            ease: 'expo.out',
+            onUpdate: () => {
+                this.el.outDaily.textContent = `${counter.val.toFixed(2)} L`;
+            },
+            onComplete: () => {
+                this.el.outDaily.textContent = result.outputStr;
+                this.el.outConf.textContent = result.confidenceStr;
+                this.el.outRange.textContent = result.rangeStr;
+                this.el.outTier.textContent = result.tier;
+                this.el.outTier.className = `tier-badge ${result.tierClass}`;
+
+                let extra = '';
+                if (milkoffTriggered) {
+                    extra = '3-WAY MILKOFF SHOWDOWN SCHEDULED AT COMMAND CENTER. ';
+                } else if (char.isAnisStar) {
+                    extra = 'ELEGG THRONE CONTESTED (ADMIN DENIAL STILL IN EFFECT). ';
+                } else if (char.isAnis) {
+                    extra = 'HIGH-PRESSURE SODA RESERVE CONFIRMED. ';
+                } else if (char.isRapunzel) {
+                    extra = 'NEW SURFACE CONTENDER REGISTERED ON LEADERBOARD. ';
+                } else if (eleggTriggered && !char.isElegg) {
+                    extra = 'ELEGG REMAINS STATISTICAL OUTLIER. ';
+                }
+                this.addLog(`NOTE: ${extra}${result.notes}`, 'success');
+
+                this.lastReport = { char, result };
+                this.isScanning = false;
+                this.el.btnRun.disabled = false;
+                this.el.btnRun.textContent = 'RUN DIAGNOSTIC';
+                this.el.btnCopy.disabled = false;
+            }
+        });
+    }
+
+    async copyReport() {
+        if (!this.lastReport) return;
+        const { char, result } = this.lastReport;
+        const text = [
+            `[CENTRAL GOVERNMENT // PRODUCTION REPORT]`,
+            `SUBJECT: ${char.displayName} (${char.id.toUpperCase()})`,
+            `UNIT: ${char.manufacturer} / ${char.squad}`,
+            `DAILY YIELD: ${result.outputStr} [${result.tier}]`,
+            `CONFIDENCE: ${result.confidenceStr} (${result.rangeStr})`
+        ].join('\n');
+
+        try {
+            await navigator.clipboard.writeText(text);
+            this.sfx.click();
+            this.el.btnCopy.textContent = 'COPIED';
+            setTimeout(() => {
+                if (this.el.btnCopy.textContent === 'COPIED') {
+                    this.el.btnCopy.textContent = 'COPY REPORT';
+                }
+            }, 1500);
+        } catch {
+            this.addLog('CLIPBOARD ACCESS UNAVAILABLE.', 'warning');
+        }
+    }
+
+    sortBackgrounds(list) {
+        const suffixRank = (f) => {
+            const stem = f.replace(/\.[^.]+$/, '');
+            const m = stem.match(/_(day|d|sunset|s|night|n|on|off)$/i);
+            if (!m) return 0;
+            const map = { d: 1, day: 1, s: 2, sunset: 2, n: 3, night: 3, on: 1, off: 2 };
+            return map[m[1].toLowerCase()] || 4;
+        };
+        const base = f => f
+            .replace(/\.[^.]+$/, '')
+            .replace(/_(day|d|sunset|s|night|n|on|off)$/i, '')
+            .toLowerCase();
+
+        return list.sort((a, b) => {
+            const diff = base(a).localeCompare(base(b));
+            if (diff !== 0) return diff;
+            const rankDiff = suffixRank(a) - suffixRank(b);
+            return rankDiff !== 0 ? rankDiff : a.localeCompare(b);
+        });
+    }
+
+    formatSceneName(filename) {
+        if (!filename) return 'TRANSPARENT';
+        let stem = filename.replace(/\.[^.]+$/, '');
+        let tag = '';
+
+        const tagMatch = stem.match(/_(day|d|sunset|s|night|n|on|off)$/i);
+        if (tagMatch) {
+            const tagMap = {
+                d: 'DAY',
+                day: 'DAY',
+                s: 'SUNSET',
+                sunset: 'SUNSET',
+                n: 'NIGHT',
+                night: 'NIGHT',
+                on: 'ON',
+                off: 'OFF'
+            };
+            tag = tagMap[tagMatch[1].toLowerCase()] || '';
+            stem = stem.slice(0, -tagMatch[0].length);
+        }
+
+        let name = stem
+            .replace(/[_-]+/g, ' ')
+            .replace(/([a-z])([A-Z])/g, '$1 $2')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+        name = name.replace(/\s*(\d+)$/, (_, num) => {
+            const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+            return ' ' + (roman[parseInt(num, 10) - 1] || num);
+        });
+
+        name = name.replace(/\b[a-z]/g, ch => ch.toUpperCase());
+        return tag ? `${name} · ${tag}` : name;
+    }
+
+    applySceneBackground(filename, persist = true) {
+        this.currentBg = filename;
+        if (persist) localStorage.setItem(SCENE_STORAGE_KEY, filename);
+
+        if (!filename) {
+            this.el.sceneBg.style.backgroundImage = 'none';
+            this.el.sceneBg.classList.add('is-empty');
+            this.el.sceneBgThumb.style.backgroundImage = 'none';
+            this.el.sceneBgName.textContent = 'TRANSPARENT';
+            return;
+        }
+
+        const url = `url('./assets/backgrounds/${filename}')`;
+        this.el.sceneBg.style.backgroundImage = url;
+        this.el.sceneBg.classList.remove('is-empty');
+        this.el.sceneBgThumb.style.backgroundImage = url;
+        this.el.sceneBgName.textContent = this.formatSceneName(filename);
+    }
+
+    buildBgModalOnce() {
+        if (this.bgModalBuilt) return;
+        this.bgModalBuilt = true;
+
+        const frag = document.createDocumentFragment();
+        const entries = ['', ...this.sortedBackgrounds];
+
+        entries.forEach(bg => {
+            const label = this.formatSceneName(bg);
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'bg-card';
+            card.dataset.bg = bg;
+            card.dataset.search = `${label} ${bg}`.toLowerCase();
+
+            const media = document.createElement('div');
+            media.className = 'bg-thumb-wrap';
+
+            if (bg) {
+                const img = document.createElement('img');
+                img.className = 'bg-thumb';
+                img.loading = 'lazy';
+                img.decoding = 'async';
+                img.alt = label;
+                img.src = `./assets/backgrounds/${bg}`;
+                media.appendChild(img);
+            } else {
+                media.classList.add('is-none');
+                media.textContent = 'NO BACKDROP';
+            }
+
+            const name = document.createElement('div');
+            name.className = 'bg-name';
+            name.textContent = label;
+
+            card.append(media, name);
+            card.addEventListener('click', () => {
+                this.sfx.click();
+                this.applySceneBackground(bg);
+                this.closeBgModal();
+            });
+
+            frag.appendChild(card);
+        });
+
+        this.el.bgGrid.innerHTML = '';
+        this.el.bgGrid.appendChild(frag);
+    }
+
+    filterBgCards() {
+        const query = this.el.bgSearch.value.trim().toLowerCase();
+        const cards = this.el.bgGrid.querySelectorAll('.bg-card');
+        let visible = 0;
+
+        cards.forEach(card => {
+            const match = !query || card.dataset.search.includes(query);
+            card.hidden = !match;
+            if (match) visible++;
+        });
+
+        this.el.bgCount.textContent = `${String(visible).padStart(2, '0')} / ${cards.length} SCENES`;
+    }
+
+    openBgModal() {
+        this.sfx.click();
+        this.buildBgModalOnce();
+        this.el.bgSearch.value = '';
+        this.filterBgCards();
+        this.el.bgGrid.querySelectorAll('.bg-card').forEach(card => {
+            card.classList.toggle('selected', card.dataset.bg === this.currentBg);
+        });
+        this.el.bgModal.classList.add('active');
+    }
+
+    closeBgModal() {
+        this.el.bgModal.classList.remove('active');
+    }
+
+    openAboutModal() {
+        this.sfx.click();
+        this.el.aboutModal.classList.add('active');
+    }
+
+    closeAboutModal() {
+        this.el.aboutModal.classList.remove('active');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    new App();
+});

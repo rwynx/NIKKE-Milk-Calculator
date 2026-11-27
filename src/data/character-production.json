@@ -1,0 +1,92 @@
+{
+  "c012_00": {
+    "mode": "custom",
+    "min": 7.4,
+    "max": 13.8,
+    "label": "Anis"
+  },
+  "c015_00": {
+    "mode": "custom",
+    "min": 9.2,
+    "max": 16.4,
+    "label": "Anis: Sparkling Summer"
+  },
+  "c017_00": {
+    "mode": "custom",
+    "min": 11.4,
+    "max": 19.6,
+    "label": "Anis: Star"
+  },
+  "c404_00": {
+    "mode": "profile",
+    "profile": "large"
+  },
+  "c271_00": {
+    "mode": "profile",
+    "profile": "very_large"
+  },
+  "c500_00": {
+    "mode": "profile",
+    "profile": "outlier",
+    "label": "Elegg"
+  },
+  "c502_00": {
+    "mode": "profile",
+    "profile": "outlier",
+    "label": "Elegg: Boom and Shock"
+  },
+  "c221_00": {
+    "mode": "custom",
+    "min": 10.2,
+    "max": 18.4,
+    "label": "Rapunzel"
+  },
+  "c226_00": {
+    "mode": "custom",
+    "min": 9.4,
+    "max": 17.2,
+    "label": "Rapunzel: Pure Grace"
+  },
+  "c473_00": {
+    "mode": "custom",
+    "min": 10.8,
+    "max": 20.1,
+    "label": "Rapunzel: Sanctuary"
+  },
+  "elegg": {
+    "mode": "profile",
+    "profile": "outlier"
+  },
+  "soda": {
+    "mode": "profile",
+    "profile": "very_large"
+  },
+  "emma": {
+    "mode": "profile",
+    "profile": "very_large"
+  },
+  "tia": {
+    "mode": "profile",
+    "profile": "very_large"
+  },
+  "noir": {
+    "mode": "profile",
+    "profile": "very_large"
+  },
+  "guilty": {
+    "mode": "profile",
+    "profile": "large"
+  },
+  "c392_00": { "restricted": true, "label": "Rei" },
+  "c521_00": { "restricted": true, "label": "Crust" },
+  "c381_00": { "restricted": true, "label": "Biscuit" },
+  "c862_00": { "restricted": true, "label": "Kurumi" },
+  "c331_00": { "restricted": true, "label": "Chime" },
+  "c311_00": { "restricted": true, "label": "Cocoa" },
+  "c121_00": { "restricted": true, "label": "Anne: Miracle Fairy" },
+  "c120_00": { "restricted": true, "label": "N102" },
+  "c172_00": { "restricted": true, "label": "Admi" },
+  "c530_00": { "restricted": true, "label": "Sky" },
+  "c022_00": { "restricted": true, "label": "Signal" },
+  "c082_00": { "restricted": true, "label": "Liter" }
+}

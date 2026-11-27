@@ -1,0 +1,26 @@
+{
+  "random": {
+    "min": 1.0,
+    "max": 5.0
+  },
+  "minimal": {
+    "min": 0.15,
+    "max": 0.9
+  },
+  "standard": {
+    "min": 0.8,
+    "max": 2.6
+  },
+  "large": {
+    "min": 2.8,
+    "max": 6.4
+  },
+  "very_large": {
+    "min": 5.5,
+    "max": 11.5
+  },
+  "outlier": {
+    "min": 10.5,
+    "max": 21.3
+  }
+}

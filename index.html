@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIKKE Milk Calculator • A Totally Real Analysis Terminal</title>
+    <meta name="description" content="A totally real Goddess of Victory: NIKKE milk calculator and browser Spine / Live2D character viewer (...not really). Inspect standing idle poses over 48 game backdrops, survive Syuen's firewall, and question the methodology.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://nikkemilk.rwyn.app/">
+
+    <meta property="og:site_name" content="NIKKE Milk Calculator">
+    <meta property="og:title" content="NIKKE Milk Calculator // Central Government Terminal">
+    <meta property="og:description" content="A totally real NIKKE daily production diagnostic terminal (...not really). Featuring Nikkes, questionable science, and unsolicited Big Three CEO commentary.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://nikkemilk.rwyn.app/">
+    <meta property="og:image" content="https://nikkemilk.rwyn.app/assets/backgrounds/EdenLandingStrip.png">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="NIKKE Milk Calculator">
+    <meta name="twitter:description" content="A totally real Goddess of Victory: NIKKE diagnostic terminal (...not really). Please do not question the methodology.">
+    <meta name="twitter:image" content="https://nikkemilk.rwyn.app/assets/backgrounds/EdenLandingStrip.png">
+    <meta name="theme-color" content="#0d0e10">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "NIKKE Milk Calculator",
+      "alternateName": "A Totally Real NIKKE Milk Calculator",
+      "url": "https://nikkemilk.rwyn.app/",
+      "applicationCategory": "EntertainmentApplication",
+      "operatingSystem": "Web",
+      "description": "A parody Goddess of Victory: NIKKE diagnostic terminal and lightweight browser Spine / Live2D character viewer (standing idle & expression poses, 50 selectable backdrops) with Ark lore easter eggs.",
+      "featureList": [
+        "Browser-based NIKKE Spine / Live2D standing pose viewer with pan and zoom",
+        "50 searchable in-game scene images plus transparent mode",
+        "Manufacturer filters and live NIKKE character registry",
+        "Parody Central Government diagnostic terminal and Ark CEO comms"
+      ],
+      "isAccessibleForFree": true,
+      "author": {
+        "@type": "Person",
+        "name": "Rwyn",
+        "url": "https://rwyn.app",
+        "sameAs": [
+          "https://github.com/rwynx",
+          "https://nikkemodding.rwyn.app"
+        ]
+      }
+    }
+    </script>
+
+    <link rel="stylesheet" href="./src/css/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/@esotericsoftware/spine-player@4.1.56/dist/iife/spine-player.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/@esotericsoftware/spine-player@4.1.56/dist/spine-player.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+
+<video class="global-bg-video" autoplay muted loop playsinline>
+    <source src="./assets/site_bg/rwyn_nebula.mp4" type="video/mp4">
+</video>
+<div class="global-bg-overlay"></div>
+
+<div class="page-frame">
+<main class="shell">
+    <!-- LEFT: SUBJECT INDEX -->
+    <aside class="panel panel-browser">
+        <header class="brand-header">
+            <div class="brand-kicker">A TOTALLY REAL</div>
+            <img src="./assets/ui/nikke-logo.png" class="nikke-logo" alt="Goddess of Victory: NIKKE">
+            <div class="brand-title-row">
+                <h1 class="brand-title"><span class="sr-only">NIKKE </span>MILK CALCULATOR</h1>
+                <span class="brand-sub">...not really.</span>
+            </div>
+        </header>
+
+        <div class="browser-toolbar">
+            <div class="search-row">
+                <input type="text" id="character-search" placeholder="Search subject, squad, ID..." autocomplete="off" spellcheck="false">
+                <button type="button" id="btn-random" class="btn-icon" title="Random Subject (R)">RND</button>
+            </div>
+            <div class="mfg-filters" id="mfg-filters"></div>
+            <div class="browser-meta">
+                <span>ARK REGISTRY</span>
+                <span id="character-count">---</span>
+            </div>
+        </div>
+
+        <div class="character-list" id="character-list"></div>
+    </aside>
+
+    <!-- CENTER: LIVE2D OPTICAL VIEWPORT -->
+    <section class="panel panel-viewport">
+        <header class="viewport-bar">
+            <div class="subject-tag">
+                <span class="tag-marker"></span>
+                <div class="subject-tag-text">
+                    <span id="viewer-subject-name" class="subject-name">INITIALIZING</span>
+                    <span id="viewer-subject-id" class="subject-id">ID // ------</span>
+                </div>
+            </div>
+
+            <div class="viewport-actions">
+                <button type="button" id="btn-react" class="btn-hud" title="Trigger Expression">REACT</button>
+                <button type="button" id="btn-scene-bg" class="btn-scene-bg">
+                    <span id="scene-bg-thumb" class="scene-bg-thumb"></span>
+                    <span class="scene-bg-meta">
+                        <span class="scene-bg-kicker">SCENE</span>
+                        <span id="current-scene-name" class="scene-bg-name">NONE</span>
+                    </span>
+                </button>
+            </div>
+        </header>
+
+        <div class="stage" id="character-display-area">
+            <div id="scene-background" class="scene-background"></div>
+            <div id="player-container"></div>
+            <img id="fallback-image" class="fallback-image" alt="Subject Preview">
+
+            <div id="viewer-loader" class="viewer-loader">
+                <span class="loader-bar"></span>
+                <span>LOADING LIVE2D ASSET</span>
+            </div>
+
+            <!-- Tactical Biometric Scan HUD -->
+            <div id="biometric-scan-layer" class="scan-hud" aria-hidden="true">
+                <div id="scan-grid" class="scan-grid"></div>
+                <div id="scan-beam" class="scan-beam"></div>
+
+                <div id="scan-brackets" class="scan-brackets">
+                    <span class="brk tl"></span>
+                    <span class="brk tr"></span>
+                    <span class="brk bl"></span>
+                    <span class="brk br"></span>
+                </div>
+
+                <div id="scan-reticle" class="scan-reticle">
+                    <svg viewBox="0 0 120 120" class="reticle-svg">
+                        <circle cx="60" cy="60" r="44" class="ret-ring-outer" />
+                        <circle cx="60" cy="60" r="24" class="ret-ring-inner" />
+                        <line x1="60" y1="4" x2="60" y2="22" />
+                        <line x1="60" y1="98" x2="60" y2="116" />
+                        <line x1="4" y1="60" x2="22" y2="60" />
+                        <line x1="98" y1="60" x2="116" y2="60" />
+                    </svg>
+                    <span id="scan-reticle-label" class="reticle-label">ACQUIRING</span>
+                </div>
+
+                <div id="scan-alert" class="scan-alert"></div>
+
+                <div class="scan-tel top-left">
+                    <span class="tel-head">OPTICAL ARRAY // 04</span>
+                    <span id="tel-coords">X:00.00  Y:00.00</span>
+                </div>
+                <div class="scan-tel bottom-left">
+                    <span id="tel-status">SYNC // STANDBY</span>
+                    <span id="tel-density">IDX 0.000 // 60HZ</span>
+                </div>
+            </div>
+
+            <div id="meme-overlay" class="meme-overlay" aria-hidden="true">
+                <img id="meme-image" class="meme-image" src="./assets/memes/mustang_banging.jpg" alt="">
+            </div>
+
+            <div class="viewport-controls">
+                <button type="button" class="vp-btn" id="btn-zoom-out" title="Zoom Out">&minus;</button>
+                <button type="button" class="vp-btn vp-reset" id="btn-zoom-reset" title="Reset View">100%</button>
+                <button type="button" class="vp-btn" id="btn-zoom-in" title="Zoom In">+</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- RIGHT: PRODUCTION DIAGNOSTIC -->
+    <aside class="panel panel-analysis">
+        <header class="analysis-header">
+            <div>
+                <div class="panel-kicker">CENTRAL GOVERNMENT // UNIT-04</div>
+                <h2 class="panel-title">PRODUCTION ANALYSIS</h2>
+            </div>
+            <div class="header-toggles">
+                <button type="button" id="btn-sfx" class="btn-toggle" title="Toggle Terminal Audio">SFX // ON</button>
+                <button type="button" id="btn-memes" class="btn-toggle" title="Toggle Meme Overlays &amp; Vine Boom">MEMES // ON</button>
+            </div>
+        </header>
+
+        <div id="mfg-card" class="mfg-card">
+            <img id="mfg-icon" class="mfg-icon" alt="" style="display: none;">
+            <div class="mfg-card-info">
+                <span class="field-label">MANUFACTURER / SQUAD</span>
+                <div class="mfg-line">
+                    <span id="out-mfg" class="mfg-name">--</span>
+                    <span class="mfg-sep">/</span>
+                    <span id="out-squad" class="mfg-squad">--</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="terminal">
+            <div class="terminal-head">
+                <span>// COUNTERS CLEARANCE</span>
+                <span class="term-dot">LIVE</span>
+            </div>
+            <div class="terminal-body">
+                <ul id="terminal-log" class="terminal-log">
+                    <li><span class="log-prefix">&gt;</span><span>AWAITING SYSTEM INITIALIZATION...</span></li>
+                </ul>
+            </div>
+            <div id="terminal-progress-row" class="terminal-progress">
+                <div class="progress-track">
+                    <div id="terminal-progress-fill" class="progress-fill"></div>
+                </div>
+                <span id="terminal-progress-text" class="progress-text">00%</span>
+            </div>
+        </div>
+
+        <div class="metrics">
+            <div class="metric-primary">
+                <div class="metric-top-row">
+                    <span class="field-label">ESTIMATED DAILY OUTPUT</span>
+                    <span id="out-tier" class="tier-badge">STANDBY</span>
+                </div>
+                <div id="out-daily" class="daily-value">--.-- L</div>
+            </div>
+
+            <div class="metric-grid">
+                <div class="metric-cell">
+                    <span class="field-label">CONFIDENCE</span>
+                    <span id="out-conf" class="metric-val">--.-%</span>
+                </div>
+                <div class="metric-cell">
+                    <span class="field-label">PROFILE RANGE</span>
+                    <span id="out-range" class="metric-val">--</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-row">
+            <button type="button" id="btn-run" class="btn-run">RUN DIAGNOSTIC</button>
+            <button type="button" id="btn-copy" class="btn-copy" disabled>COPY REPORT</button>
+        </div>
+    </aside>
+</main>
+
+<footer class="site-footer">
+    <a class="footer-link" href="https://github.com/rwynx" target="_blank" rel="noopener noreferrer">
+        <svg class="footer-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+        <span>github.com/rwynx</span>
+    </a>
+    <span class="footer-sep" aria-hidden="true">|</span>
+    <a class="footer-link" href="https://nikkemodding.rwyn.app" target="_blank" rel="noopener noreferrer">
+        <svg class="footer-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path fill="currentColor" d="M14.77 3.55a.5.5 0 0 0-.77-.15L11.78 5.62l-1.4-1.4L12.6 2a.5.5 0 0 0-.15-.77 4.2 4.2 0 0 0-5.4 5.06L1.7 11.64a1.65 1.65 0 0 0 2.33 2.33l5.35-5.35a4.2 4.2 0 0 0 5.39-5.07Z"/>
+        </svg>
+        <span>NIKKE MODDING WIKI</span>
+    </a>
+    <span class="footer-sep" aria-hidden="true">|</span>
+    <button type="button" id="btn-about" class="footer-link footer-btn">
+        <svg class="footer-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path fill="currentColor" d="M1.5 2.5A1.5 1.5 0 0 1 3 1h3.5A2.5 2.5 0 0 1 8 1.5 2.5 2.5 0 0 1 9.5 1H13a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 13 14H9.5c-.62 0-1.15.32-1.5.75-.35-.43-.88-.75-1.5-.75H3a1.5 1.5 0 0 1-1.5-1.5v-10ZM3 2.5v10h3.5c.38 0 .74.12 1 .32V3.5A1 1 0 0 0 6.5 2.5H3Zm6.5 0a1 1 0 0 0-1 1v9.32c.26-.2.62-.32 1-.32H13v-10H9.5Z"/>
+        </svg>
+        <span>FIELD MANUAL</span>
+    </button>
+    <span class="footer-sep" aria-hidden="true">|</span>
+    <span class="footer-disclaimer">
+        This is a parody tool for entertainment purposes only. Not affiliated with, endorsed, or sponsored by SHIFT UP Corp. or Level Infinite. All character assets belong to their respective owners.
+    </span>
+</footer>
+</div>
+
+<!-- SCENE BACKGROUND MODAL -->
+<div id="bg-modal" class="bg-modal" role="dialog" aria-modal="true" aria-labelledby="bg-modal-title">
+    <div class="bg-modal-window">
+        <header class="bg-modal-header">
+            <div>
+                <div class="panel-kicker">VIEWPORT ENVIRONMENT</div>
+                <h2 id="bg-modal-title">SELECT SCENE BACKDROP</h2>
+            </div>
+            <button type="button" id="bg-modal-close" class="bg-modal-close" aria-label="Close">ESC &times;</button>
+        </header>
+        <div class="bg-modal-toolbar">
+            <input type="text" id="bg-search" placeholder="Search backdrop, day, night, sunset..." autocomplete="off" spellcheck="false">
+            <span id="bg-count" class="bg-count">00 SCENES</span>
+        </div>
+        <div class="bg-modal-body">
+            <div id="bg-grid" class="bg-grid"></div>
+        </div>
+    </div>
+</div>
+
+<!-- FIELD MANUAL / ABOUT MODAL -->
+<div id="about-modal" class="bg-modal" role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
+    <div class="bg-modal-window about-modal-window">
+        <header class="bg-modal-header">
+            <div>
+                <div class="panel-kicker">CENTRAL GOVERNMENT // Issue Number 01</div>
+                <h2 id="about-modal-title">ABOUT THIS TOTALLY REAL CALCULATOR</h2>
+            </div>
+            <button type="button" id="about-modal-close" class="bg-modal-close" aria-label="Close">ESC &times;</button>
+        </header>
+        <div class="bg-modal-body">
+            <article class="dossier-article">
+                <section class="dossier-block">
+                    <h3>WHAT IS THE NIKKE MILK CALCULATOR?</h3>
+                    <p>
+                        A completely unofficial, deadpan parody terminal built for fans of <strong>Goddess of Victory: NIKKE</strong>.
+                        Browse the live Nikke registry, inspect animated Spine models,
+                        and run a "scientifically nominal" Central Government biometric diagnostic to generate daily yield reports.
+                    </p>
+                </section>
+
+                <section class="dossier-block">
+                    <h3>METHODOLOGY &amp; KNOWN ANOMALIES</h3>
+                    <p>
+                        <strong>Please do not question the methodology.</strong> Readings are influenced by admin bias, questionable Ark sensor arrays,
+                        unauthorized Missilis firewall blocks, Elysion "tactical" hydration audits, Tetra entertainment overrides,
+                        and an unresolved statistical dispute between <strong>Elegg</strong>, <strong>Anis</strong>, and a surprise surface contender- ehm thunder thighs <strong>Rapunzel...</strong>
+                        Certain subjects remain permanently sealed under A.C.P.U. Directive 403.
+                    </p>
+                </section>
+
+                <section class="dossier-block">
+                    <h3>ALSO A LIGHTWEIGHT SPINE / LIVE2D VIEWER</h3>
+                    <p>
+                        Shitposting aside, this technically doubles as a fast browser-based <strong>NIKKE Spine / Live2D viewer</strong>.
+                        It focuses strictly on standing <strong>idle expression</strong> poses (no aim or cover animations),
+                        complete with smooth WebGL pan &amp; zoom, manufacturer filtering, and 50 searchable game backgrounds.
+                        For a full-featured Spine viewer with all poses and animations, check out
+                        <a href="https://nkas.pages.dev/viewer/" target="_blank" rel="noopener noreferrer">NKAS Viewer</a> by Skuqre.
+                    </p>
+                </section>
+
+                <section class="dossier-block">
+                    <h3>TERMINAL CONTROLS</h3>
+                    <p>
+                        Drag the viewport to pan, scroll to zoom, click a subject (or press <strong>REACT</strong>) to trigger an expression,
+                        press <strong>/</strong> to search by name, squad, or ID, and press <strong>R</strong> for a random subject.
+                        Use <strong>COPY REPORT</strong> after any diagnostic to paste the dossier straight into Discord.
+                    </p>
+                </section>
+
+                <section class="dossier-block dossier-links">
+                    <h3>PROJECT &amp; CREDITS</h3>
+                    <p>
+                        Built as a weekend shitpost by Rwyn (<a href="https://rwyn.app" target="_blank" rel="noopener noreferrer">rwyn.app</a> or
+                        <a href="https://github.com/rwynx/NIKKE-Milk-Calculator" target="_blank" rel="noopener noreferrer">see on Github</a>).
+                        Looking for actual NIKKE modding guides instead of questionable science? Check out the
+                        <a href="https://nikkemodding.rwyn.app" target="_blank" rel="noopener noreferrer">NIKKE Modding Wiki</a>.
+                        Characters and registry data are loaded externally via
+                        <a href="https://nkas.pages.dev/viewer/" target="_blank" rel="noopener noreferrer">NKAS</a>.
+                    </p>
+                </section>
+            </article>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="./src/js/app.js"></script>
+</body>
+</html>
