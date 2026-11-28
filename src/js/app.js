@@ -38,6 +38,7 @@ class App {
         this.isScanning = false;
         this.activeTimeline = null;
         this.memeTimeline = null;
+        this.memeToken = 0;
         this.bgModalBuilt = false;
         this.memesEnabled = safeStorageGet(MEMES_STORAGE_KEY) !== 'off';
         const savedBg = safeStorageGet(SCENE_STORAGE_KEY);
@@ -453,37 +454,57 @@ class App {
         this.el.terminalLog.innerHTML = '';
     }
 
-    playMemeOverlay(memeKey = 'mustang') {
+    playMemeOverlay(memeKey = 'mustang', withVineBoom = true) {
         if (!this.memesEnabled) return;
         const entry = MEME_ASSETS[memeKey] || MEME_ASSETS.mustang;
         const src = Array.isArray(entry) ? this.pick(entry) : entry;
-        this.stopMemeOverlay();
-        this.el.memeImage.src = src;
-        this.el.memeOverlay.classList.add('active');
+        const token = ++this.memeToken;
 
-        gsap.set(this.el.memeOverlay, { opacity: 0 });
-        gsap.set(this.el.memeImage, { scale: 0.28 });
+        this.stopMemeOverlay(false);
 
-        // Loom in from center -> short hold -> snappy fade out (~2.25s total)
-        this.memeTimeline = gsap.timeline({
-            onComplete: () => this.stopMemeOverlay()
-        });
+        const startAnim = () => {
+            if (token !== this.memeToken || !this.memesEnabled) return;
+            this.el.memeImage.src = src;
+            this.el.memeOverlay.classList.add('active');
 
-        this.memeTimeline
-            .to(this.el.memeOverlay, { opacity: 0.94, duration: 0.75, ease: 'power2.out' }, 0)
-            .to(this.el.memeImage, { scale: 1.0, duration: 1.0, ease: 'power2.out' }, 0)
-            .to(this.el.memeImage, { scale: 1.05, duration: 0.6, ease: 'none' }, 1.0)
-            .to(this.el.memeOverlay, { opacity: 0, duration: 0.65, ease: 'power2.in' }, 1.6)
-            .to(this.el.memeImage, { scale: 1.1, duration: 0.65, ease: 'power2.in' }, 1.6);
+            if (withVineBoom) this.sfx.playVineBoom();
+
+            gsap.set(this.el.memeOverlay, { opacity: 0 });
+            gsap.set(this.el.memeImage, { scale: 0.28 });
+
+            this.memeTimeline = gsap.timeline({
+                onComplete: () => this.stopMemeOverlay()
+            });
+
+            this.memeTimeline
+                .to(this.el.memeOverlay, { opacity: 0.94, duration: 0.75, ease: 'power2.out' }, 0)
+                .to(this.el.memeImage, { scale: 1.0, duration: 1.0, ease: 'power2.out' }, 0)
+                .to(this.el.memeImage, { scale: 1.05, duration: 0.6, ease: 'none' }, 1.0)
+                .to(this.el.memeOverlay, { opacity: 0, duration: 0.65, ease: 'power2.in' }, 1.6)
+                .to(this.el.memeImage, { scale: 1.1, duration: 0.65, ease: 'power2.in' }, 1.6);
+        };
+
+        // Preload before animating so the previous meme never ghost-flashes during network load
+        const pre = new Image();
+        pre.onload = () => {
+            if (typeof pre.decode === 'function') {
+                pre.decode().then(startAnim, startAnim);
+            } else {
+                startAnim();
+            }
+        };
+        pre.src = src;
     }
 
-    stopMemeOverlay() {
+    stopMemeOverlay(invalidate = true) {
+        if (invalidate) this.memeToken++;
         if (this.memeTimeline) {
             this.memeTimeline.kill();
             this.memeTimeline = null;
         }
         gsap.set(this.el.memeOverlay, { opacity: 0 });
         this.el.memeOverlay.classList.remove('active');
+        this.el.memeImage.removeAttribute('src');
     }
 
     pickCeoEvent(char) {
@@ -540,6 +561,11 @@ class App {
         if (!this.currentCharacter || !this.calculator || this.isScanning) return;
 
         this.isScanning = true;
+        if (this.activeTimeline) {
+            this.activeTimeline.kill();
+            this.activeTimeline = null;
+        }
+        this.stopMemeOverlay();
         this.lastReport = null;
         this.el.btnCopy.disabled = true;
         this.el.btnRun.disabled = true;
@@ -563,9 +589,10 @@ class App {
         const milkoffThreshold = char.isAnis && !char.isAnisStar && char.id === 'c012_00' ? 12.2 : 15.0;
         const milkoffTriggered =
             !ceoHasMeme &&
+            !result.isAnomaly &&
             isTitan &&
             result.output >= milkoffThreshold &&
-            Math.random() < 0.35;
+            Math.random() < 0.24;
 
         let rivalryTriggered = false;
         let rivalryLine = this.pick(DIAGNOSTIC_POOLS.measure);
@@ -592,12 +619,12 @@ class App {
             rivalryTriggered = true;
             rivalryLine = this.pick(DIAGNOSTIC_POOLS.eleggSelf);
             rivalryHudLabel = 'PRIMARY // ELEGG_BASELINE';
-            if (!ceoHasMeme && Math.random() < 0.45) rivalryMeme = 'elegg';
+            if (!ceoHasMeme && Math.random() < 0.36) rivalryMeme = 'elegg';
         } else if (char.isAnisStar) {
             rivalryTriggered = true;
             rivalryLine = this.pick(DIAGNOSTIC_POOLS.anisStarSelf);
             rivalryHudLabel = 'ARCH-NEMESIS // STAR_ANOMALY';
-            if (!ceoHasMeme && Math.random() < 0.48) rivalryMeme = 'anis';
+            if (!ceoHasMeme && Math.random() < 0.38) rivalryMeme = 'anis';
             rivalryFollowUp = [
                 {
                     text: 'ADMIN OVERRIDE: RESULTS LOGGED UNDER PROTEST. ELEGG STILL FAVORITE.',
@@ -609,12 +636,12 @@ class App {
             rivalryTriggered = true;
             rivalryLine = this.pick(DIAGNOSTIC_POOLS.anisSelf);
             rivalryHudLabel = 'RIVALRY // ANIS_CLASS';
-            if (!ceoHasMeme && Math.random() < 0.45) rivalryMeme = 'anis';
+            if (!ceoHasMeme && Math.random() < 0.36) rivalryMeme = 'anis';
         } else if (char.isRapunzel) {
             rivalryTriggered = true;
             rivalryLine = this.pick(DIAGNOSTIC_POOLS.rapunzelSelf);
             rivalryHudLabel = 'NEW CONTENDER // SURFACE_ANOMALY';
-            if (!ceoHasMeme && Math.random() < 0.45) rivalryMeme = 'rapunzel';
+            if (!ceoHasMeme && Math.random() < 0.36) rivalryMeme = 'rapunzel';
         } else if (char.isLevi) {
             rivalryTriggered = true;
             rivalryLine = this.pick(DIAGNOSTIC_POOLS.leviSelf);
@@ -696,8 +723,7 @@ class App {
                     const showMeme = Boolean(stage.meme && this.memesEnabled && !memePlayedThisRun);
                     if (showMeme) {
                         memePlayedThisRun = true;
-                        this.sfx.playVineBoom();
-                        this.playMemeOverlay(stage.meme);
+                        this.playMemeOverlay(stage.meme, true);
                     }
                     if (stage.hudAlert) {
                         this.scanner.triggerAlert(stage.hudAlert.mode, stage.hudAlert.label);
@@ -720,8 +746,7 @@ class App {
                         const triggerMeme = Boolean(reply.meme && this.memesEnabled && !memePlayedThisRun);
                         if (triggerMeme) {
                             memePlayedThisRun = true;
-                            if (reply.vineBoom) this.sfx.playVineBoom();
-                            this.playMemeOverlay(reply.meme);
+                            this.playMemeOverlay(reply.meme, Boolean(reply.vineBoom));
                         } else {
                             this.sfx.alert();
                         }
