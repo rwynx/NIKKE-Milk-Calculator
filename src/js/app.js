@@ -615,6 +615,12 @@ class App {
             rivalryLine = this.pick(DIAGNOSTIC_POOLS.rapunzelSelf);
             rivalryHudLabel = 'NEW CONTENDER // SURFACE_ANOMALY';
             if (!ceoHasMeme && Math.random() < 0.45) rivalryMeme = 'rapunzel';
+        } else if (char.isLevi) {
+            rivalryTriggered = true;
+            rivalryLine = this.pick(DIAGNOSTIC_POOLS.leviSelf);
+            rivalryHudLabel = 'ALERT // FLAT_SURFACE';
+            rivalryHudMode = 'alert';
+            if (!ceoHasMeme && !result.isAnomaly && Math.random() < 0.47) rivalryMeme = 'levi';
         } else if (Math.random() < 0.5) {
             rivalryTriggered = true;
             const useAnisRef = Math.random() < 0.35;
@@ -647,7 +653,15 @@ class App {
                 hudAlert: ceoEvent ? ceoEvent.hud : null
             },
             { p: 52, t: 3.15, msg: this.pick(DIAGNOSTIC_POOLS.measure) },
-            { p: 64, t: 3.6,  msg: this.pick(DIAGNOSTIC_POOLS.calc) },
+            {
+                p: 64,
+                t: 3.6,
+                msg: result.isAnomaly
+                    ? 'SENSOR CALIBRATION DRIFT // ANOMALOUS RANGE OVERRIDE!'
+                    : this.pick(DIAGNOSTIC_POOLS.calc),
+                type: result.isAnomaly ? 'error' : 'normal',
+                hudAlert: result.isAnomaly ? { mode: 'alert', label: 'ANOMALY // SENSOR_DRIFT' } : null
+            },
             {
                 p: 76,
                 t: 4.05,
@@ -749,6 +763,8 @@ class App {
                     extra = 'HIGH-PRESSURE SODA RESERVE CONFIRMED. ';
                 } else if (char.isRapunzel) {
                     extra = 'NEW SURFACE CONTENDER REGISTERED ON LEADERBOARD. ';
+                } else if (char.isLevi) {
+                    extra = 'ONLY ONE REFUSED TO NAP HERE ("FLAT. HARD."). ';
                 } else if (eleggTriggered && !char.isElegg) {
                     extra = 'ELEGG REMAINS STATISTICAL OUTLIER. ';
                 }

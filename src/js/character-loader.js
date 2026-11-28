@@ -2,12 +2,70 @@ import {
     NKAS_DATA_URL,
     MANUFACTURERS,
     MANUFACTURER_ALIASES,
-    DEFAULT_RESTRICTED_MESSAGE
+    DEFAULT_RESTRICTED_MESSAGE,
+    EXTRA_NPCS
 } from './constants.js';
 
 export class CharacterLoader {
     constructor() {
         this.baseDataPath = './src/data';
+    }
+
+    buildEntry(raw, characterProduction) {
+        let spineId = raw.id || '';
+        if (!spineId && raw.img && raw.img.startsWith('si_') && raw.img.endsWith('_s')) {
+            spineId = raw.img.slice(3, -2);
+        }
+        if (!spineId) return null;
+
+        const mfgKey = MANUFACTURER_ALIASES[raw.manufacturer] || 'UNKNOWN';
+        const mfgInfo = MANUFACTURERS[mfgKey];
+        const nameKey = (raw.name || '').trim().toLowerCase();
+        const override = characterProduction[spineId] || characterProduction[nameKey] || null;
+
+        const isElegg =
+            spineId.startsWith('c500_') ||
+            spineId.startsWith('c502_') ||
+            nameKey.includes('elegg');
+        const isAnis =
+            spineId.startsWith('c012_') ||
+            spineId.startsWith('c015_') ||
+            spineId.startsWith('c017_') ||
+            nameKey.startsWith('anis');
+        const isAnisStar =
+            spineId.startsWith('c017_') ||
+            nameKey === 'anis: star';
+        const isRapunzel =
+            spineId.startsWith('c221_') ||
+            spineId.startsWith('c226_') ||
+            spineId.startsWith('c473_') ||
+            nameKey.includes('rapunzel');
+        const isLevi =
+            spineId.startsWith('c562_') ||
+            nameKey === 'leviathan';
+
+        let specialTerminalMessage = override?.specialTerminalMessage || '';
+        if (!specialTerminalMessage && override?.restricted) {
+            specialTerminalMessage = DEFAULT_RESTRICTED_MESSAGE;
+        }
+
+        return {
+            id: spineId,
+            name: raw.name || spineId,
+            displayName: raw.name || spineId,
+            manufacturerKey: mfgKey,
+            manufacturer: mfgInfo ? mfgInfo.label : (raw.manufacturer || 'UNKNOWN'),
+            squad: raw.squad || 'UNASSIGNED',
+            img: raw.img || `si_${spineId}_s`,
+            url: raw.url || '',
+            isElegg,
+            isAnis,
+            isAnisStar,
+            isRapunzel,
+            isLevi,
+            restricted: Boolean(override?.restricted || specialTerminalMessage),
+            specialTerminalMessage
+        };
     }
 
     async loadAllData() {
@@ -18,57 +76,15 @@ export class CharacterLoader {
         ]);
 
         const characters = nkasCharacters
-            .map(char => {
-                let spineId = '';
-                if (char.img && char.img.startsWith('si_') && char.img.endsWith('_s')) {
-                    spineId = char.img.slice(3, -2);
-                }
+            .map(raw => this.buildEntry(raw, characterProduction))
+            .filter(Boolean);
 
-                const mfgKey = MANUFACTURER_ALIASES[char.manufacturer] || 'UNKNOWN';
-                const mfgInfo = MANUFACTURERS[mfgKey];
-                const nameKey = (char.name || '').trim().toLowerCase();
-                const override = characterProduction[spineId] || characterProduction[nameKey] || null;
-                const isElegg =
-                    spineId.startsWith('c500_') ||
-                    spineId.startsWith('c502_') ||
-                    nameKey.includes('elegg');
-                const isAnis =
-                    spineId.startsWith('c012_') ||
-                    spineId.startsWith('c015_') ||
-                    spineId.startsWith('c017_') ||
-                    nameKey.startsWith('anis');
-                const isAnisStar =
-                    spineId.startsWith('c017_') ||
-                    nameKey === 'anis: star';
-                const isRapunzel =
-                    spineId.startsWith('c221_') ||
-                    spineId.startsWith('c226_') ||
-                    spineId.startsWith('c473_') ||
-                    nameKey.includes('rapunzel');
-
-                let specialTerminalMessage = override?.specialTerminalMessage || '';
-                if (!specialTerminalMessage && override?.restricted) {
-                    specialTerminalMessage = DEFAULT_RESTRICTED_MESSAGE;
-                }
-
-                return {
-                    id: spineId,
-                    name: char.name || spineId,
-                    displayName: char.name || spineId,
-                    manufacturerKey: mfgKey,
-                    manufacturer: mfgInfo ? mfgInfo.label : (char.manufacturer || 'UNKNOWN'),
-                    squad: char.squad || 'UNASSIGNED',
-                    img: char.img,
-                    url: char.url,
-                    isElegg,
-                    isAnis,
-                    isAnisStar,
-                    isRapunzel,
-                    restricted: Boolean(override?.restricted || specialTerminalMessage),
-                    specialTerminalMessage
-                };
-            })
-            .filter(char => char.id !== '');
+        const existingIds = new Set(characters.map(c => c.id));
+        EXTRA_NPCS.forEach(npc => {
+            if (existingIds.has(npc.id)) return;
+            const entry = this.buildEntry(npc, characterProduction);
+            if (entry) characters.push(entry);
+        });
 
         return {
             characters,

@@ -63,19 +63,35 @@ export class Calculator {
     }
 
     runDiagnostic(character) {
-        const range = this.getRangeForCharacter(character);
+        const baseRange = this.getRangeForCharacter(character);
+        const isAnomaly = Math.random() < 0.1;
+
+        let range = baseRange;
+        if (isAnomaly) {
+            // Flip expected range on anomaly so normal/low units can spike huge and titans can tank
+            const forceLow = baseRange.min >= 8;
+            const forceHigh = baseRange.max <= 1;
+            const spikeHigh = forceHigh || (!forceLow && Math.random() < 0.72);
+            range = spikeHigh ? { min: 7.8, max: 17.6 } : { min: 0.12, max: 0.68 };
+        }
+
         const output = randomBetween(range.min, range.max, 2);
-        const confidence = randomBetween(86.0, 99.8, 1);
+        const confidence = isAnomaly
+            ? randomBetween(38.0, 68.5, 1)
+            : randomBetween(86.0, 99.8, 1);
         const classification = this.classify(output);
 
         return {
             output,
-            rangeStr: `${range.min.toFixed(1)}–${range.max.toFixed(1)} L`,
+            isAnomaly,
+            rangeStr: isAnomaly ? 'ANOMALY' : `${baseRange.min.toFixed(1)}–${baseRange.max.toFixed(1)} L`,
             outputStr: `${output.toFixed(2)} L`,
             confidenceStr: `${confidence.toFixed(1)}%`,
             tier: classification.tier,
             tierClass: classification.tierClass,
-            notes: classification.notes
+            notes: isAnomaly
+                ? 'SENSOR MALFUNCTION: Reading wildly outside baseline profile. Recalibration advised.'
+                : classification.notes
         };
     }
 }

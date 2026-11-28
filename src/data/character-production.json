@@ -22,8 +22,82 @@
     "profile": "large"
   },
   "c271_00": {
-    "mode": "profile",
-    "profile": "very_large"
+    "mode": "custom",
+    "min": 7.5,
+    "max": 14.2,
+    "label": "Noir"
+  },
+  "c310_00": {
+    "mode": "custom",
+    "min": 6.8,
+    "max": 13.4,
+    "label": "Ade"
+  },
+  "c315_00": {
+    "mode": "custom",
+    "min": 7.2,
+    "max": 14.0,
+    "label": "Ade: Agent Bunny"
+  },
+  "c312_00": {
+    "mode": "custom",
+    "min": 7.4,
+    "max": 14.4,
+    "label": "Soda"
+  },
+  "c314_00": {
+    "mode": "custom",
+    "min": 7.8,
+    "max": 14.8,
+    "label": "Soda: Twinkling Bunny"
+  },
+  "c582_00": {
+    "mode": "custom",
+    "min": 6.8,
+    "max": 13.6,
+    "label": "Label"
+  },
+  "c561_00": {
+    "mode": "custom",
+    "min": 8.4,
+    "max": 15.8,
+    "label": "Ziz"
+  },
+  "c560_00": {
+    "mode": "custom",
+    "min": 7.6,
+    "max": 14.8,
+    "label": "Behemoth"
+  },
+  "c563_00": {
+    "mode": "custom",
+    "min": 6.2,
+    "max": 12.4,
+    "label": "Bahamut"
+  },
+  "c562_00": {
+    "mode": "custom",
+    "min": 0.05,
+    "max": 0.42,
+    "label": "Leviathan"
+  },
+  "c890_00": {
+    "mode": "custom",
+    "min": 5.8,
+    "max": 11.4,
+    "label": "Papillon"
+  },
+  "c236_00": {
+    "mode": "custom",
+    "min": 6.4,
+    "max": 12.2,
+    "label": "Papillon (Reborn)"
+  },
+  "c943_00": {
+    "mode": "custom",
+    "min": 5.2,
+    "max": 10.6,
+    "label": "Liliweiss"
   },
   "c500_00": {
     "mode": "profile",

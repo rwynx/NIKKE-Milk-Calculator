@@ -2,6 +2,16 @@ export const NKAS_DATA_URL = 'https://nkas.pages.dev/nk_data/nikkegg/characters.
 export const NKAS_THUMB_BASE = 'https://nkas.pages.dev/characters';
 export const NKAS_L2D_BASE = 'https://nkas-l2d.pages.dev/characters';
 
+export const EXTRA_NPCS = [
+    { id: 'c561_00', name: 'Ziz', manufacturer: 'Pilgrim', squad: 'Four Beasts (NPC)' },
+    { id: 'c560_00', name: 'Behemoth', manufacturer: 'Pilgrim', squad: 'Four Beasts (NPC)' },
+    { id: 'c562_00', name: 'Leviathan', manufacturer: 'Pilgrim', squad: 'Four Beasts (NPC)' },
+    { id: 'c563_00', name: 'Bahamut', manufacturer: 'Pilgrim', squad: 'Four Beasts (NPC)' },
+    { id: 'c890_00', name: 'Papillon', manufacturer: 'Elysion', squad: 'Central Gov (NPC)' },
+    { id: 'c236_00', name: 'Papillon (Reborn)', manufacturer: 'Elysion', squad: 'Central Gov (NPC)' },
+    { id: 'c943_00', name: 'Liliweiss', manufacturer: 'Pilgrim', squad: 'Goddess (NPC)' }
+];
+
 export const DEFAULT_RESTRICTED_MESSAGE =
     'A.C.P.U. DIRECTIVE 403 // DIAGNOSTIC PROHIBITED FOR THIS SUBJECT. INCIDENT LOGGED. DRONE STRIKE IMMINENT.';
 
@@ -10,7 +20,8 @@ export const MEME_ASSETS = {
     anis: ['./assets/memes/Anis_RealSun.png', './assets/memes/Anis_Gallons.png'],
     elegg: ['./assets/memes/Elegg_RealSun.png', './assets/memes/Elegg_Gallons.png'],
     rapunzel: ['./assets/memes/Rapunzel_RealSun.png', './assets/memes/Rapunzel_Gallons.png'],
-    milkoff: './assets/memes/insane_milkoff.png'
+    milkoff: './assets/memes/insane_milkoff.png',
+    levi: './assets/memes/tooflatbro.jpg'
 };
 
 export const MUSTANG_MEME_BOOST_IDS = new Set([
@@ -487,6 +498,12 @@ export const DIAGNOSTIC_POOLS = {
         'ADMIN: "EHM- ELEGG, ANIS, RAPUNZEL, COME TO THE COMMAND CENTER."',
         'ADMIN: "COMMAND CENTER, 10 MINUTES. BRING EXTRA CONTAINERS."'
     ],
+    leviSelf: [
+        'MEMORY LOG FROM BEAUTY: "FLAT. HARD. ME DON\'T LIKE."',
+        'ADMIN: "YOU FLAT-CHESTED BRAT, UGH!" // SUBJECT VISIBLY FUMING.',
+        '// SURFACE TOPOLOGY READS COMPLETELY FLAT.',
+        'RECALIBRATING SENSORS FOR THE SUBJECT: LEVIATHAN... STILL NOTHING. MOVING ON.'
+    ],
     humorous: [
         'SENSOR RECALIBRATION RECOMMENDED.',
         'DATA INTEGRITY: QUESTIONABLE.',
@@ -495,6 +512,8 @@ export const DIAGNOSTIC_POOLS = {
         'BIOLOGICAL PARAMETERS: MILDLY CONCERNING.',
         '...WHY IS THIS EVEN IN THE ARK DATABASE?',
         'WHO WROTE THIS SHIT?!',
-        'ADMIN COMMENT: "I\'LL HAVE TO SEE THE SUBJECT IN PERSON TO VERIFY THIS..."'
+        'ADMIN COMMENT: "I\'LL HAVE TO SEE THE SUBJECT IN PERSON TO VERIFY THIS..."',
+        'PEER REVIEW: "ACKSHUALLY, SIZE DOESN\'T EQUAL OUTPUT—" [CONNECTION TERMINATED BY ADMIN]',
+        'NOTE TO BIOLOGY MAJORS: PLEASE DO NOT QUESTION THE METHODOLOGY.'
     ]
 };
