@@ -18,8 +18,10 @@
     "label": "Anis: Star"
   },
   "c404_00": {
-    "mode": "profile",
-    "profile": "large"
+    "mode": "custom",
+    "min": 7.8,
+    "max": 14.8,
+    "label": "Guilty: Mighty Bunny"
   },
   "c271_00": {
     "mode": "custom",
@@ -104,6 +106,114 @@
     "min": 7.2,
     "max": 14.2,
     "label": "Nihilister"
+  },
+  "c980_00": {
+    "mode": "custom",
+    "min": 8.0,
+    "max": 19.8,
+    "label": "Hansel"
+  },
+  "c981_00": {
+    "mode": "custom",
+    "min": 8.0,
+    "max": 19.8,
+    "label": "Gretel"
+  },
+  "c451_00": {
+    "mode": "custom",
+    "min": 7.6,
+    "max": 14.6,
+    "label": "Tia"
+  },
+  "c520_00": {
+    "mode": "custom",
+    "min": 7.2,
+    "max": 14.0,
+    "label": "Bready"
+  },
+  "c316_00": {
+    "mode": "custom",
+    "min": 6.8,
+    "max": 13.6,
+    "label": "Velvet"
+  },
+  "c412_00": {
+    "mode": "custom",
+    "min": 7.0,
+    "max": 13.8,
+    "label": "Trina"
+  },
+  "c532_00": {
+    "mode": "custom",
+    "min": 6.8,
+    "max": 13.6,
+    "label": "Sora"
+  },
+  "c280_00": {
+    "mode": "custom",
+    "min": 6.8,
+    "max": 13.6,
+    "label": "Rosanna"
+  },
+  "c283_00": {
+    "mode": "custom",
+    "min": 7.2,
+    "max": 14.0,
+    "label": "Rosanna: Chic Ocean"
+  },
+  "c431_00": {
+    "mode": "custom",
+    "min": 6.6,
+    "max": 13.2,
+    "label": "Volume"
+  },
+  "c400_00": {
+    "mode": "custom",
+    "min": 7.4,
+    "max": 14.4,
+    "label": "Guilty"
+  },
+  "c090_00": {
+    "mode": "custom",
+    "min": 7.4,
+    "max": 14.4,
+    "label": "Emma"
+  },
+  "c093_00": {
+    "mode": "custom",
+    "min": 7.8,
+    "max": 14.8,
+    "label": "Emma: Tactical Upgrade"
+  },
+  "c402_00": {
+    "mode": "custom",
+    "min": 7.0,
+    "max": 13.8,
+    "label": "Quency"
+  },
+  "c403_00": {
+    "mode": "custom",
+    "min": 7.4,
+    "max": 14.2,
+    "label": "Quency: Escape Queen"
+  },
+  "c291_00": {
+    "mode": "custom",
+    "min": 6.6,
+    "max": 13.2,
+    "label": "Ether"
+  },
+  "c193_00": {
+    "mode": "custom",
+    "min": 6.4,
+    "max": 13.0,
+    "label": "Neve"
+  },
+  "c023_00": {
+    "mode": "custom",
+    "min": 6.8,
+    "max": 13.6,
+    "label": "Delta: Ninja Thief"
   },
   "c500_00": {
     "mode": "profile",

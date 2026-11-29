@@ -9,7 +9,9 @@ export const EXTRA_NPCS = [
     { id: 'c563_00', name: 'Bahamut', manufacturer: 'Pilgrim', squad: 'Four Beasts (NPC)' },
     { id: 'c890_00', name: 'Papillon', manufacturer: 'Elysion', squad: 'Central Gov (NPC)' },
     { id: 'c236_00', name: 'Papillon (Reborn)', manufacturer: 'Elysion', squad: 'Central Gov (NPC)' },
-    { id: 'c943_00', name: 'Liliweiss', manufacturer: 'Pilgrim', squad: 'Goddess (NPC)' }
+    { id: 'c943_00', name: 'Liliweiss', manufacturer: 'Pilgrim', squad: 'Goddess (NPC)' },
+    { id: 'c980_00', name: 'Hansel', manufacturer: 'Pilgrim', squad: 'Old Tales (NPC)' },
+    { id: 'c981_00', name: 'Gretel', manufacturer: 'Pilgrim', squad: 'Old Tales (NPC)' }
 ];
 
 export const DEFAULT_RESTRICTED_MESSAGE =
