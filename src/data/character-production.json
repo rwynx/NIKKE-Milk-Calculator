@@ -99,6 +99,12 @@
     "max": 10.6,
     "label": "Liliweiss"
   },
+  "c261_00": {
+    "mode": "custom",
+    "min": 7.2,
+    "max": 14.2,
+    "label": "Nihilister"
+  },
   "c500_00": {
     "mode": "profile",
     "profile": "outlier",

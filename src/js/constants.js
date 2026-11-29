@@ -345,7 +345,7 @@ export const DIAGNOSTIC_POOLS = {
                     { text: 'SYUEN: "Ugh—are you doing this AGAIN?! That\'s not even an Ark Nikke!"', style: 'ceo-syuen', delay: 0.28 },
                     { text: 'ENIKK: "I have provided access. Please remain quiet, Syuen."', style: 'ceo-enikk', delay: 0.78 },
                     { text: 'SYUEN: "...ugh."', style: 'ceo-syuen', delay: 1.24 },
-                    { text: 'MUSTANG: "Commandeerr! You still banging Nikkes? MAGNIFIQUE!~"', style: 'ceo-ingrid', delay: 1.3}
+                    { text: 'MUSTANG: "Commandeerr! You still banging Nikkes? MAGNIFIQUE!~"', style: 'ceo-mustang', delay: 1.55 }
                 ]
             },
             {
@@ -368,6 +368,44 @@ export const DIAGNOSTIC_POOLS = {
                 ]
             },
             {
+                header: 'SURFACE RECON OVERRIDE // DEPUTY CHIEF ON LINE.',
+                headerType: 'normal',
+                hud: { mode: 'outlier', label: 'ARK HQ // ANDERSEN_LINE' },
+                replies: [
+                    { text: 'ANDERSEN: "Running surface diagnostics on a Pilgrim? Bold move, Commander."', style: 'ceo-andersen', delay: 0.28 },
+                    { text: 'ANDERSEN: "Send me the report later. I\'ve got a meeting in five minutes."', style: 'ceo-andersen', delay: 0.84 }
+                ]
+            },
+            {
+                header: 'ARK COMMAND FEED // DEPUTY CHIEF INTERCEPT.',
+                headerType: 'warning',
+                hud: { mode: 'outlier', label: 'ARK HQ // ANDERSEN_AUTH' },
+                replies: [
+                    { text: 'SYUEN: "ANDERSEN! HE\'S PULLING UNREGISTERED PILGRIM DATA AGAIN!"', style: 'ceo-syuen', delay: 0.28 },
+                    { text: 'ANDERSEN: "Relax, Syuen. Consider it... field research. Gotta run—meeting in five."', style: 'ceo-andersen', delay: 0.82 }
+                ]
+            },
+            {
+                header: 'DEPUTY CHIEF CHANNEL // DIRECT TRANSMISSION.',
+                headerType: 'normal',
+                hud: { mode: 'outlier', label: 'ARK HQ // ANDERSEN_LIVE' },
+                replies: [
+                    { text: 'ANDERSEN: "Heh-you cheeky bastard. Show me the results later."', style: 'ceo-andersen', delay: 0.28 },
+                    { text: 'ANDERSEN: "Gotta go now, I\'ve got a meeting in five minutes."', style: 'ceo-andersen', delay: 0.84 }
+                ]
+            },
+            {
+                header: 'CENTRAL GOVERNMENT CLEARANCE // PRIORITY MISSION.',
+                headerType: 'normal',
+                hud: { mode: 'outlier', label: 'ARK HQ // FULL_CLEARANCE' },
+                replies: [
+                    { text: 'ANDERSEN: "Now that\'s a good Commander, heh. Enikk, give him full clearance for this \'mission\'."', style: 'ceo-andersen', delay: 0.28 },
+                    { text: 'ENIKK: "Full clearance granted. Observing."', style: 'ceo-enikk', delay: 0.86 }
+                ]
+            },
+            {
+                goddessOnly: true,
+                excludeLiliweiss: true,
                 header: 'ENCRYPTED SURFACE LOG // DEPUTY CHIEF ACCESS.',
                 headerType: 'normal',
                 hud: { mode: 'outlier', label: 'ARK HQ // ANDERSEN_LOG' },
@@ -378,6 +416,7 @@ export const DIAGNOSTIC_POOLS = {
                 ]
             },
             {
+                goddessOnly: true,
                 header: 'UNTRACEABLE GODDESS FREQUENCY // DUAL SIGNAL.',
                 headerType: 'normal',
                 hud: { mode: 'outlier', label: 'GODDESS // SIGNAL_ECHO' },
@@ -387,6 +426,7 @@ export const DIAGNOSTIC_POOLS = {
                 ]
             },
             {
+                goddessOnly: true,
                 header: 'ANCIENT SURFACE RELAY // UNKNOWN SIGNAL INTERCEPTED.',
                 headerType: 'normal',
                 hud: { mode: 'outlier', label: 'GODDESS // LILIWEISS_PING' },

@@ -146,6 +146,7 @@ export class Renderer {
                     atlasUrl,
                     animation: 'idle',
                     alpha: true,
+                    preserveDrawingBuffer: true,
                     backgroundColor: '#00000000',
                     showControls: false,
                     premultipliedAlpha: true,
@@ -202,6 +203,7 @@ export class Renderer {
     showFallback(pngUrl) {
         this.cleanup();
         this.containerEl.style.display = 'none';
+        this.fallbackImgEl.crossOrigin = 'anonymous';
         this.fallbackImgEl.onerror = () => {
             this.fallbackImgEl.style.display = 'none';
             this.onLoadStateChange?.('error');
@@ -211,6 +213,68 @@ export class Renderer {
         };
         this.fallbackImgEl.src = pngUrl;
         this.fallbackImgEl.style.display = 'block';
+    }
+
+    captureFrame({ resetView = true } = {}) {
+        const canvas = this.spinePlayer?.canvas;
+        if (canvas && canvas.width > 0 && canvas.height > 0) {
+            const viewChanged =
+                resetView &&
+                (this.zoomLevel !== 1 || this.offsetX !== 0 || this.offsetY !== 0);
+
+            const prevZoom = this.zoomLevel;
+            const prevX = this.offsetX;
+            const prevY = this.offsetY;
+
+            if (viewChanged) {
+                this.zoomLevel = 1;
+                this.offsetX = 0;
+                this.offsetY = 0;
+                this.applyViewportTransform();
+                this.spinePlayer.previousViewport = null;
+            }
+
+            try {
+                this.spinePlayer.drawFrame?.(false);
+            } catch {}
+
+            const snap = document.createElement('canvas');
+            snap.width = canvas.width;
+            snap.height = canvas.height;
+            snap.getContext('2d').drawImage(canvas, 0, 0);
+
+            if (viewChanged) {
+                this.zoomLevel = prevZoom;
+                this.offsetX = prevX;
+                this.offsetY = prevY;
+                this.applyViewportTransform();
+                this.spinePlayer.previousViewport = null;
+                try {
+                    this.spinePlayer.drawFrame?.(false);
+                } catch {}
+            }
+
+            return {
+                source: snap,
+                width: snap.width,
+                height: snap.height
+            };
+        }
+
+        if (
+            this.fallbackImgEl &&
+            this.fallbackImgEl.style.display !== 'none' &&
+            this.fallbackImgEl.complete &&
+            this.fallbackImgEl.naturalWidth > 0
+        ) {
+            return {
+                source: this.fallbackImgEl,
+                width: this.fallbackImgEl.naturalWidth,
+                height: this.fallbackImgEl.naturalHeight
+            };
+        }
+
+        return null;
     }
 
     cleanup() {

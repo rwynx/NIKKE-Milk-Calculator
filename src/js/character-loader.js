@@ -43,6 +43,15 @@ export class CharacterLoader {
         const isLevi =
             spineId.startsWith('c562_') ||
             nameKey === 'leviathan';
+        const isLiliweiss =
+            spineId.startsWith('c943_') ||
+            nameKey === 'liliweiss';
+        const squadKey = (raw.squad || '').trim().toLowerCase();
+        const isGoddessPioneer =
+            squadKey.includes('pioneer') ||
+            squadKey.includes('goddess') ||
+            spineId.startsWith('c233_') || // Dorothy
+            spineId.startsWith('c234_');   // Dorothy: Serendipity
 
         let specialTerminalMessage = override?.specialTerminalMessage || '';
         if (!specialTerminalMessage && override?.restricted) {
@@ -63,6 +72,8 @@ export class CharacterLoader {
             isAnisStar,
             isRapunzel,
             isLevi,
+            isLiliweiss,
+            isGoddessPioneer,
             restricted: Boolean(override?.restricted || specialTerminalMessage),
             specialTerminalMessage
         };

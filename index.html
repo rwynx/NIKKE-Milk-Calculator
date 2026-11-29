@@ -247,7 +247,12 @@
 
         <div class="action-row">
             <button type="button" id="btn-run" class="btn-run">RUN DIAGNOSTIC</button>
-            <button type="button" id="btn-copy" class="btn-copy" disabled>COPY REPORT</button>
+            <button type="button" id="btn-share" class="btn-share" disabled>
+                <svg class="btn-share-icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path fill="currentColor" d="M9.5 1.5a.75.75 0 0 1 .75-.75h4.25a.75.75 0 0 1 .75.75v4.25a.75.75 0 0 1-1.5 0V3.31l-5.22 5.22a.75.75 0 1 1-1.06-1.06l5.22-5.22H10.25a.75.75 0 0 1-.75-.75ZM2.5 3.5A1.5 1.5 0 0 0 1 5v8.5A1.5 1.5 0 0 0 2.5 15H11a1.5 1.5 0 0 0 1.5-1.5V9.25a.75.75 0 0 0-1.5 0v4.25H2.5V5h4.25a.75.75 0 0 0 0-1.5H2.5Z"/>
+                </svg>
+                <span>SHARE</span>
+            </button>
         </div>
     </aside>
 </main>
@@ -347,7 +352,7 @@
                     <p>
                         Drag the viewport to pan, scroll to zoom, click a subject (or press <strong>REACT</strong>) to trigger an expression,
                         press <strong>/</strong> to search by name, squad, or ID, and press <strong>R</strong> for a random subject.
-                        Use <strong>COPY REPORT</strong> after any diagnostic to paste the dossier straight into Discord.
+                        Use <strong>QUICK SHARE</strong> after any diagnostic to copy or download a high-res share card (or text dossier) straight for Discord.
                     </p>
                 </section>
 
@@ -364,6 +369,30 @@
                 </section>
             </article>
         </div>
+    </div>
+</div>
+
+<!-- QUICK SHARE MODAL -->
+<div id="share-modal" class="bg-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="bg-modal-window share-modal-window">
+        <header class="bg-modal-header">
+            <div>
+                <div class="panel-kicker">EXPORT // 1120&times;960 PNG</div>
+                <h2 id="share-modal-title">QUICK SHARE CARD</h2>
+            </div>
+            <button type="button" id="share-modal-close" class="bg-modal-close" aria-label="Close">ESC &times;</button>
+        </header>
+        <div class="share-modal-body">
+            <div class="share-preview-frame">
+                <img id="share-preview-img" class="share-preview-img" alt="Diagnostic Share Card Preview">
+                <div id="share-loading" class="share-loading">RENDERING SHARE CARD...</div>
+            </div>
+        </div>
+        <footer class="share-modal-actions">
+            <button type="button" id="btn-share-copy-img" class="btn-run btn-share-primary">COPY IMAGE</button>
+            <button type="button" id="btn-share-download" class="btn-copy">DOWNLOAD PNG</button>
+            <button type="button" id="btn-share-copy-text" class="btn-copy">COPY TEXT</button>
+        </footer>
     </div>
 </div>
 

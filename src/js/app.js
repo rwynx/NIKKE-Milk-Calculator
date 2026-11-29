@@ -3,6 +3,7 @@ import { Calculator } from './calculator.js';
 import { Renderer } from './renderer.js';
 import { BiometricScanner } from './scanner.js';
 import { SoundFX } from './sfx.js';
+import { renderShareCard } from './share-card.js';
 import {
     BACKGROUNDS,
     MANUFACTURERS,
@@ -33,6 +34,9 @@ class App {
         this.filteredCharacters = [];
         this.currentCharacter = null;
         this.lastReport = null;
+        this.shareBlob = null;
+        this.shareObjectUrl = null;
+        this.shareRenderToken = 0;
         this.activeMfgFilter = 'ALL';
         this.searchQuery = '';
         this.isScanning = false;
@@ -98,7 +102,15 @@ class App {
             outRange: document.getElementById('out-range'),
 
             btnRun: document.getElementById('btn-run'),
-            btnCopy: document.getElementById('btn-copy')
+            btnShare: document.getElementById('btn-share'),
+
+            shareModal: document.getElementById('share-modal'),
+            shareModalClose: document.getElementById('share-modal-close'),
+            sharePreviewImg: document.getElementById('share-preview-img'),
+            shareLoading: document.getElementById('share-loading'),
+            btnShareCopyImg: document.getElementById('btn-share-copy-img'),
+            btnShareDownload: document.getElementById('btn-share-download'),
+            btnShareCopyText: document.getElementById('btn-share-copy-text')
         };
 
         this.scanner = new BiometricScanner(document.getElementById('biometric-scan-layer'));
@@ -186,7 +198,15 @@ class App {
 
         this.el.btnRandom.addEventListener('click', () => this.selectRandomCharacter());
         this.el.btnRun.addEventListener('click', () => this.runDiagnostic());
-        this.el.btnCopy.addEventListener('click', () => this.copyReport());
+        this.el.btnShare.addEventListener('click', () => this.openShareModal());
+
+        this.el.shareModalClose.addEventListener('click', () => this.closeShareModal());
+        this.el.shareModal.addEventListener('click', (e) => {
+            if (e.target === this.el.shareModal) this.closeShareModal();
+        });
+        this.el.btnShareCopyImg.addEventListener('click', () => this.copyShareImage());
+        this.el.btnShareDownload.addEventListener('click', () => this.downloadShareImage());
+        this.el.btnShareCopyText.addEventListener('click', () => this.copyReportText());
 
         this.el.btnReact.addEventListener('click', () => {
             if (this.renderer.playClickAnimation()) {
@@ -223,11 +243,13 @@ class App {
         document.addEventListener('keydown', (e) => {
             const modalOpen =
                 this.el.bgModal.classList.contains('active') ||
-                this.el.aboutModal.classList.contains('active');
+                this.el.aboutModal.classList.contains('active') ||
+                this.el.shareModal.classList.contains('active');
 
             if (e.key === 'Escape' && modalOpen) {
                 this.closeBgModal();
                 this.closeAboutModal();
+                this.closeShareModal();
                 return;
             }
 
@@ -406,8 +428,8 @@ class App {
         this.el.outConf.textContent = '--.-%';
         this.el.outRange.textContent = '--';
 
-        this.el.btnCopy.disabled = true;
-        this.el.btnCopy.textContent = 'COPY REPORT';
+        this.el.btnShare.disabled = true;
+        this.el.btnShare.classList.remove('is-ready', 'is-attention');
         this.clearLogs();
 
         if (char.restricted || char.specialTerminalMessage) {
@@ -516,10 +538,17 @@ class App {
         const chance = boostedMeme ? 0.92 : (bigThree ? 0.82 : (isPilgrim ? 0.34 : 0.28));
         if (Math.random() > chance) return null;
 
-        const pool = bigThree
+        const rawPool = bigThree
             ? DIAGNOSTIC_POOLS.ceoEvents[mfgKey]
             : (isPilgrim ? DIAGNOSTIC_POOLS.ceoEvents.PILGRIM : DIAGNOSTIC_POOLS.ceoEvents.OTHER);
-        if (!pool) return null;
+        if (!rawPool) return null;
+
+        const pool = rawPool.filter(ev => {
+            if (ev.goddessOnly && !char.isGoddessPioneer) return false;
+            if (ev.excludeLiliweiss && char.isLiliweiss) return false;
+            return true;
+        });
+        if (pool.length === 0) return null;
 
         let chosen = null;
 
@@ -530,7 +559,7 @@ class App {
             }
         } else if (isPilgrim) {
             const andersenEvents = pool.filter(ev => ev.replies.some(r => r.style === 'ceo-andersen'));
-            if (andersenEvents.length > 0 && Math.random() < 0.68) {
+            if (andersenEvents.length > 0 && Math.random() < (char.isGoddessPioneer ? 0.68 : 0.45)) {
                 chosen = this.pick(andersenEvents);
             }
         }
@@ -539,14 +568,17 @@ class App {
 
         const hasAndersen = chosen.replies.some(r => r.style === 'ceo-andersen');
         const hasLiliweiss = chosen.replies.some(r => r.style === 'ceo-liliweiss');
-        if (hasAndersen && !hasLiliweiss && Math.random() < 0.55) {
+        if (char.isGoddessPioneer && hasAndersen && !hasLiliweiss && Math.random() < 0.55) {
             const lastDelay = Math.max(...chosen.replies.map(r => r.delay));
+            const cameos = char.isLiliweiss
+                ? DIAGNOSTIC_POOLS.liliweissCameos.filter(line => !line.includes("my girl"))
+                : DIAGNOSTIC_POOLS.liliweissCameos;
             return {
                 ...chosen,
                 replies: [
                     ...chosen.replies,
                     {
-                        text: this.pick(DIAGNOSTIC_POOLS.liliweissCameos),
+                        text: this.pick(cameos),
                         style: 'ceo-liliweiss',
                         delay: lastDelay + 0.46
                     }
@@ -567,7 +599,8 @@ class App {
         }
         this.stopMemeOverlay();
         this.lastReport = null;
-        this.el.btnCopy.disabled = true;
+        this.el.btnShare.disabled = true;
+        this.el.btnShare.classList.remove('is-ready', 'is-attention');
         this.el.btnRun.disabled = true;
         this.el.btnRun.textContent = 'SCANNING...';
         this.clearLogs();
@@ -703,10 +736,31 @@ class App {
             { p: 100, t: 5.45, msg: 'DIAGNOSTIC COMPLETE.', type: 'success' }
         ];
 
+        let highlightQuote = null;
+        if (milkoffTriggered && rivalryFollowUp?.[0]) {
+            highlightQuote = { text: rivalryFollowUp[0].text, style: rivalryFollowUp[0].style };
+        } else if (ceoEvent?.replies?.length) {
+            const replies = ceoEvent.replies;
+            const joined = replies.map(r => r.text).join('  //  ');
+            if (replies.length > 1 && joined.length <= 104) {
+                highlightQuote = { text: joined, style: replies[0].style };
+            } else {
+                const picked = replies[replies.length - 1];
+                highlightQuote = { text: picked.text, style: picked.style };
+            }
+        } else if (result.isAnomaly) {
+            highlightQuote = {
+                text: 'SENSOR CALIBRATION DRIFT // ANOMALOUS RANGE OVERRIDE!',
+                style: 'error'
+            };
+        } else if (rivalryTriggered) {
+            highlightQuote = { text: rivalryLine, style: 'warning' };
+        }
+
         const progressState = { value: 0 };
         let memePlayedThisRun = false;
         const tl = gsap.timeline({
-            onComplete: () => this.finalizeDiagnostic(result, rivalryTriggered, milkoffTriggered)
+            onComplete: () => this.finalizeDiagnostic(result, rivalryTriggered, milkoffTriggered, highlightQuote)
         });
         this.activeTimeline = tl;
 
@@ -756,7 +810,7 @@ class App {
         });
     }
 
-    finalizeDiagnostic(result, eleggTriggered, milkoffTriggered = false) {
+    finalizeDiagnostic(result, eleggTriggered, milkoffTriggered = false, highlightQuote = null) {
         const char = this.currentCharacter;
 
         this.scanner.stop(false);
@@ -795,16 +849,127 @@ class App {
                 }
                 this.addLog(`NOTE: ${extra}${result.notes}`, 'success');
 
-                this.lastReport = { char, result };
+                const quote = highlightQuote || {
+                    text: `${extra}${result.notes}`.trim(),
+                    style: 'success'
+                };
+                this.lastReport = { char, result, quote };
                 this.isScanning = false;
                 this.el.btnRun.disabled = false;
                 this.el.btnRun.textContent = 'RUN DIAGNOSTIC';
-                this.el.btnCopy.disabled = false;
+                this.el.btnShare.disabled = false;
+                this.el.btnShare.classList.remove('is-ready', 'is-attention');
+                void this.el.btnShare.offsetWidth;
+                this.el.btnShare.classList.add('is-ready', 'is-attention');
             }
         });
     }
 
-    async copyReport() {
+    async openShareModal() {
+        if (!this.lastReport) return;
+        this.el.btnShare.classList.remove('is-attention');
+        this.sfx.click();
+
+        const token = ++this.shareRenderToken;
+        this.shareBlob = null;
+        this.el.sharePreviewImg.classList.remove('ready');
+        this.el.shareLoading.textContent = 'RENDERING SHARE CARD...';
+        this.el.shareLoading.classList.remove('hidden');
+        this.el.btnShareCopyImg.disabled = true;
+        this.el.btnShareDownload.disabled = true;
+        this.el.btnShareCopyImg.textContent = 'COPY IMAGE';
+        this.el.btnShareDownload.textContent = 'DOWNLOAD PNG';
+        this.el.btnShareCopyText.textContent = 'COPY TEXT';
+        this.el.shareModal.classList.add('active');
+
+        const { char, result, quote } = this.lastReport;
+        const frame = this.renderer.captureFrame();
+
+        try {
+            const { blob } = await renderShareCard({
+                character: char,
+                result,
+                currentBg: this.currentBg,
+                quote,
+                frame
+            });
+            if (token !== this.shareRenderToken) return;
+
+            if (this.shareObjectUrl) URL.revokeObjectURL(this.shareObjectUrl);
+            this.shareBlob = blob;
+            this.shareObjectUrl = URL.createObjectURL(blob);
+
+            this.el.sharePreviewImg.onload = () => {
+                if (token !== this.shareRenderToken) return;
+                this.el.sharePreviewImg.classList.add('ready');
+                this.el.shareLoading.classList.add('hidden');
+            };
+            this.el.sharePreviewImg.src = this.shareObjectUrl;
+            this.el.btnShareCopyImg.disabled = false;
+            this.el.btnShareDownload.disabled = false;
+        } catch (err) {
+            if (token !== this.shareRenderToken) return;
+            console.error('Share card render failed:', err);
+            this.el.shareLoading.textContent = 'RENDER FAILED // USE COPY TEXT';
+        }
+    }
+
+    closeShareModal() {
+        this.shareRenderToken++;
+        this.el.shareModal.classList.remove('active');
+    }
+
+    async copyShareImage() {
+        if (!this.shareBlob) return;
+        const btn = this.el.btnShareCopyImg;
+
+        if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
+            btn.textContent = 'USE DOWNLOAD PNG';
+            setTimeout(() => { btn.textContent = 'COPY IMAGE'; }, 1800);
+            return;
+        }
+
+        try {
+            await navigator.clipboard.write([
+                new ClipboardItem({ 'image/png': this.shareBlob })
+            ]);
+            this.sfx.click();
+            btn.textContent = 'COPIED IMAGE!';
+            setTimeout(() => {
+                if (btn.textContent === 'COPIED IMAGE!') btn.textContent = 'COPY IMAGE';
+            }, 1600);
+        } catch {
+            btn.textContent = 'USE DOWNLOAD PNG';
+            setTimeout(() => {
+                if (btn.textContent === 'USE DOWNLOAD PNG') btn.textContent = 'COPY IMAGE';
+            }, 1800);
+        }
+    }
+
+    downloadShareImage() {
+        if (!this.shareObjectUrl || !this.lastReport) return;
+        const { char } = this.lastReport;
+        const slug = char.displayName
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') || char.id;
+
+        const a = document.createElement('a');
+        a.href = this.shareObjectUrl;
+        a.download = `nikke-milk-${slug}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        this.sfx.click();
+        const btn = this.el.btnShareDownload;
+        btn.textContent = 'SAVED PNG!';
+        setTimeout(() => {
+            if (btn.textContent === 'SAVED PNG!') btn.textContent = 'DOWNLOAD PNG';
+        }, 1500);
+    }
+
+    async copyReportText() {
         if (!this.lastReport) return;
         const { char, result } = this.lastReport;
         const text = [
@@ -818,11 +983,10 @@ class App {
         try {
             await navigator.clipboard.writeText(text);
             this.sfx.click();
-            this.el.btnCopy.textContent = 'COPIED';
+            const btn = this.el.btnShareCopyText;
+            btn.textContent = 'COPIED!';
             setTimeout(() => {
-                if (this.el.btnCopy.textContent === 'COPIED') {
-                    this.el.btnCopy.textContent = 'COPY REPORT';
-                }
+                if (btn.textContent === 'COPIED!') btn.textContent = 'COPY TEXT';
             }, 1500);
         } catch {
             this.addLog('CLIPBOARD ACCESS UNAVAILABLE.', 'warning');
