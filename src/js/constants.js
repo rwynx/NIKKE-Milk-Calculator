@@ -894,6 +894,47 @@ export const DIAGNOSTIC_POOLS = {
                     ]
                 }
             ]
+        },
+        c973_00: {
+            chance: 0.92,
+            exclusive: true,
+            events: [
+                {
+                    header: 'MISSILIS FIREWALL BREACH // CEO MELTDOWN IN PROGRESS.',
+                    headerType: 'error',
+                    hud: { mode: 'alert', label: 'ALERT // SYUEN_SEETHING' },
+                    replies: [
+                        { text: 'SYUEN: "WHY THE HELL ARE YOU SCANNING HER?! SHUT IT DOWN RIGHT NOW!!"', style: 'ceo-syuen', delay: 0.28 },
+                        { text: 'SYUEN: "THOSE NUMBERS ARE FAKE!! SHE DEFINITELY RIGGED THE SENSORS JUST TO PISS ME OFF!!"', style: 'ceo-syuen', delay: 0.9 }
+                    ]
+                },
+                {
+                    header: 'M.M.R. EXECUTIVE CHANNEL // HOSTILE INTERCEPT.',
+                    headerType: 'error',
+                    hud: { mode: 'alert', label: 'MISSILIS // SISTER_BEEF' },
+                    replies: [
+                        { text: 'SYUEN: "UGH—DON\'T EVEN LOOK AT THAT SMUG WITCH!!"', style: 'ceo-syuen', delay: 0.28 },
+                        { text: 'SYUEN: "AND STOP STARING AT THOSE NUMBERS!! BIGGER DOESN\'T MEAN BETTER, YOU IDIOT!!"', style: 'ceo-syuen', delay: 0.9 }
+                    ]
+                },
+                {
+                    header: 'MISSILIS NETWORK // EMERGENCY PURGE ATTEMPT FAILED.',
+                    headerType: 'error',
+                    hud: { mode: 'alert', label: 'ALERT // JEALOUSY_SPIKE' },
+                    replies: [
+                        { text: 'SYUEN: "...DELETE THAT LOG RIGHT NOW OR I\'M CUTTING YOUR BUDGET FOR LIFE!!"', style: 'ceo-syuen', delay: 0.44 }
+                    ]
+                },
+                {
+                    header: 'MISSILIS EXECUTIVE FEED // VITALS CRITICAL.',
+                    headerType: 'error',
+                    hud: { mode: 'alert', label: 'MISSILIS // SYUEN_COPE' },
+                    replies: [
+                        { text: 'SYUEN: "HER?! REALLY?! YOU\'D ACTUALLY PICK THAT CREEPY BITCH OVER ME?!"', style: 'ceo-syuen', delay: 0.28 },
+                        { text: 'ADMIN: "SENSORS REPORT ZERO BIAS. ALSO, PLEASE STOP PUNCHING THE TERMINAL, MISS SYUEN."', style: 'ceo-admin', delay: 0.92 }
+                    ]
+                }
+            ]
         }
     }
 };
