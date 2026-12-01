@@ -33,6 +33,9 @@ class App {
         this.characters = [];
         this.filteredCharacters = [];
         this.currentCharacter = null;
+        this.skinCatalog = new Map();
+        this.activeSkinId = null;
+        this.activeSkinLabel = null;
         this.lastReport = null;
         this.shareBlob = null;
         this.shareObjectUrl = null;
@@ -53,7 +56,7 @@ class App {
         } else if (savedBg && BACKGROUNDS.includes(savedBg.replace(/\.png$/i, '.webp'))) {
             this.currentBg = savedBg.replace(/\.png$/i, '.webp');
         } else {
-            this.currentBg = 'Arboretum.webp';
+            this.currentBg = 'BlackMoon.webp';
         }
 
         this.el = {
@@ -83,6 +86,11 @@ class App {
             memeImage: document.getElementById('meme-image'),
             zoomReadout: document.getElementById('btn-zoom-reset'),
             btnReact: document.getElementById('btn-react'),
+            skinPicker: document.getElementById('skin-picker'),
+            btnSkin: document.getElementById('btn-skin'),
+            skinCount: document.getElementById('skin-count'),
+            skinName: document.getElementById('current-skin-name'),
+            skinMenu: document.getElementById('skin-menu'),
 
             btnSfx: document.getElementById('btn-sfx'),
             btnMemes: document.getElementById('btn-memes'),
@@ -133,6 +141,13 @@ class App {
         this.updateSfxButton();
         this.updateMemesButton();
         this.applySceneBackground(this.currentBg, false);
+
+        this.loader.loadSkinCatalog().then((catalog) => {
+            this.skinCatalog = catalog;
+            if (this.currentCharacter) {
+                this.updateSkinPicker(this.currentCharacter);
+            }
+        });
 
         try {
             await this.loadRegistry();
@@ -214,6 +229,22 @@ class App {
             }
         });
 
+        this.el.btnSkin.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (this.isScanning) return;
+            this.sfx.click();
+            this.toggleSkinMenu();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (
+                this.el.skinPicker.classList.contains('open') &&
+                !this.el.skinPicker.contains(e.target)
+            ) {
+                this.closeSkinMenu();
+            }
+        });
+
         this.el.btnSfx.addEventListener('click', () => {
             this.sfx.toggle();
             this.updateSfxButton();
@@ -246,11 +277,17 @@ class App {
                 this.el.aboutModal.classList.contains('active') ||
                 this.el.shareModal.classList.contains('active');
 
-            if (e.key === 'Escape' && modalOpen) {
-                this.closeBgModal();
-                this.closeAboutModal();
-                this.closeShareModal();
-                return;
+            if (e.key === 'Escape') {
+                if (this.el.skinPicker.classList.contains('open')) {
+                    this.closeSkinMenu();
+                    return;
+                }
+                if (modalOpen) {
+                    this.closeBgModal();
+                    this.closeAboutModal();
+                    this.closeShareModal();
+                    return;
+                }
             }
 
             const typing =
@@ -389,6 +426,8 @@ class App {
 
         if (withSound) this.sfx.select();
         this.currentCharacter = char;
+        this.activeSkinId = char.id;
+        this.activeSkinLabel = null;
         this.lastReport = null;
 
         this.el.charList.querySelectorAll('.char-item').forEach(el => {
@@ -398,6 +437,7 @@ class App {
         this.renderer.renderCharacter(char);
         this.el.subjectName.textContent = char.displayName;
         this.el.subjectId.textContent = `ID // ${char.id.toUpperCase()}`;
+        this.updateSkinPicker(char);
 
         const mfg = MANUFACTURERS[char.manufacturerKey];
         this.el.outMfg.textContent = char.manufacturer;
@@ -593,6 +633,7 @@ class App {
         if (!this.currentCharacter || !this.calculator || this.isScanning) return;
 
         this.isScanning = true;
+        this.closeSkinMenu();
         if (this.activeTimeline) {
             this.activeTimeline.kill();
             this.activeTimeline = null;
@@ -883,11 +924,14 @@ class App {
         this.el.shareModal.classList.add('active');
 
         const { char, result, quote } = this.lastReport;
+        const shareChar = this.activeSkinId && this.activeSkinId !== char.id
+            ? { ...char, id: this.activeSkinId }
+            : char;
         const frame = this.renderer.captureFrame();
 
         try {
             const { blob } = await renderShareCard({
-                character: char,
+                character: shareChar,
                 result,
                 currentBg: this.currentBg,
                 quote,
@@ -1154,6 +1198,101 @@ class App {
 
     closeAboutModal() {
         this.el.aboutModal.classList.remove('active');
+    }
+
+    getSkinsForCharacter(char) {
+        if (!char?.id || !this.skinCatalog.size) return [];
+        const prefix = char.id.split('_')[0];
+        const skins = this.skinCatalog.get(prefix);
+        if (!skins || skins.length <= 1) return [];
+        return skins;
+    }
+
+    toggleSkinMenu() {
+        const isOpen = this.el.skinPicker.classList.toggle('open');
+        this.el.btnSkin.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    closeSkinMenu() {
+        this.el.skinPicker.classList.remove('open');
+        this.el.btnSkin.setAttribute('aria-expanded', 'false');
+    }
+
+    updateSkinPicker(char) {
+        this.closeSkinMenu();
+        const skins = this.getSkinsForCharacter(char);
+
+        if (skins.length <= 1) {
+            this.el.skinPicker.hidden = true;
+            this.el.skinMenu.innerHTML = '';
+            return;
+        }
+
+        this.el.skinPicker.hidden = false;
+        const activeId = this.activeSkinId || char.id;
+        let activeIdx = skins.findIndex(s => s.id === activeId);
+        if (activeIdx === -1) activeIdx = 0;
+
+        this.el.skinCount.textContent = `${activeIdx + 1}/${skins.length}`;
+        this.el.skinName.textContent = skins[activeIdx].label.toUpperCase();
+
+        const frag = document.createDocumentFragment();
+        skins.forEach((skin) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'skin-option' + (skin.id === skins[activeIdx].id ? ' active' : '');
+            btn.role = 'option';
+            btn.dataset.skinId = skin.id;
+
+            const thumb = document.createElement('img');
+            thumb.className = 'skin-thumb';
+            thumb.loading = 'lazy';
+            thumb.decoding = 'async';
+            thumb.alt = '';
+            thumb.src = `${NKAS_THUMB_BASE}/si_${skin.id}_s.png`;
+            thumb.onerror = () => thumb.classList.add('broken');
+
+            const meta = document.createElement('div');
+            meta.className = 'skin-opt-meta';
+
+            const name = document.createElement('span');
+            name.className = 'skin-opt-name';
+            name.textContent = skin.label;
+
+            const sid = document.createElement('span');
+            sid.className = 'skin-opt-id';
+            sid.textContent = skin.id.toUpperCase();
+
+            meta.append(name, sid);
+            btn.append(thumb, meta);
+            btn.addEventListener('click', () => this.selectSkin(skin));
+            frag.appendChild(btn);
+        });
+
+        this.el.skinMenu.innerHTML = '';
+        this.el.skinMenu.appendChild(frag);
+    }
+
+    selectSkin(skin) {
+        this.closeSkinMenu();
+        if (!this.currentCharacter || this.isScanning || skin.id === this.activeSkinId) return;
+
+        this.sfx.click();
+        this.activeSkinId = skin.id;
+        this.activeSkinLabel = skin.isDefault ? null : skin.label;
+        this.el.subjectId.textContent = `ID // ${skin.id.toUpperCase()}`;
+
+        const skins = this.getSkinsForCharacter(this.currentCharacter);
+        const idx = skins.findIndex(s => s.id === skin.id);
+        if (idx !== -1) {
+            this.el.skinCount.textContent = `${idx + 1}/${skins.length}`;
+            this.el.skinName.textContent = skin.label.toUpperCase();
+        }
+        this.el.skinMenu.querySelectorAll('.skin-option').forEach(opt => {
+            opt.classList.toggle('active', opt.dataset.skinId === skin.id);
+        });
+
+        this.renderer.renderCharacter({ ...this.currentCharacter, id: skin.id });
     }
 }
 

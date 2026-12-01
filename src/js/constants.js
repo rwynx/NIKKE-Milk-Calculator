@@ -1,6 +1,7 @@
 export const NKAS_DATA_URL = 'https://nkas.pages.dev/nk_data/nikkegg/characters.json';
 export const NKAS_THUMB_BASE = 'https://nkas.pages.dev/characters';
 export const NKAS_L2D_BASE = 'https://nkas-l2d.pages.dev/characters';
+export const NKAS_SKINS_URL = 'https://nkas-l2d.pages.dev/characters.json';
 
 export const EXTRA_NPCS = [
     { id: 'c561_00', name: 'Ziz', manufacturer: 'Pilgrim', squad: 'Four Beasts (NPC)' },

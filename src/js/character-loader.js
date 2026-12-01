@@ -1,5 +1,6 @@
 import {
     NKAS_DATA_URL,
+    NKAS_SKINS_URL,
     MANUFACTURERS,
     MANUFACTURER_ALIASES,
     DEFAULT_RESTRICTED_MESSAGE,
@@ -102,6 +103,46 @@ export class CharacterLoader {
             productionRules,
             characterProduction
         };
+    }
+
+    async loadSkinCatalog() {
+        try {
+            const raw = await this.fetchJson(NKAS_SKINS_URL);
+            const map = new Map();
+
+            Object.entries(raw).forEach(([skinId, fullName]) => {
+                if (!skinId || !skinId.startsWith('c')) return;
+                const sep = skinId.indexOf('_');
+                if (sep === -1) return;
+                const prefix = skinId.slice(0, sep);
+                const suffixStr = skinId.slice(sep + 1);
+                if (!/^\d+$/.test(suffixStr)) return;
+
+                const suffixNum = parseInt(suffixStr, 10);
+                let label = String(fullName || skinId).trim();
+                if (suffixNum === 0) {
+                    label = 'Default';
+                } else {
+                    const dashIdx = label.indexOf(' - ');
+                    if (dashIdx !== -1) {
+                        label = label.slice(dashIdx + 3).trim();
+                    }
+                }
+
+                if (!map.has(prefix)) map.set(prefix, []);
+                map.get(prefix).push({
+                    id: skinId,
+                    label: label || skinId.toUpperCase(),
+                    order: suffixNum,
+                    isDefault: suffixNum === 0
+                });
+            });
+
+            map.forEach(list => list.sort((a, b) => a.order - b.order));
+            return map;
+        } catch {
+            return new Map();
+        }
     }
 
     async fetchJson(url) {

@@ -103,11 +103,25 @@
     <!-- CENTER: LIVE2D OPTICAL VIEWPORT -->
     <section class="panel panel-viewport">
         <header class="viewport-bar">
-            <div class="subject-tag">
-                <span class="tag-marker"></span>
-                <div class="subject-tag-text">
-                    <span id="viewer-subject-name" class="subject-name">INITIALIZING</span>
-                    <span id="viewer-subject-id" class="subject-id">ID // ------</span>
+            <div class="viewport-subject">
+                <div class="subject-tag">
+                    <span class="tag-marker"></span>
+                    <div class="subject-tag-text">
+                        <span id="viewer-subject-name" class="subject-name">INITIALIZING</span>
+                        <span id="viewer-subject-id" class="subject-id">ID // ------</span>
+                    </div>
+                </div>
+
+                <div id="skin-picker" class="skin-picker" hidden>
+                    <span class="skin-sep" aria-hidden="true"></span>
+                    <button type="button" id="btn-skin" class="btn-skin" aria-haspopup="listbox" aria-expanded="false" title="Change Skin">
+                        <span class="skin-btn-meta">
+                            <span class="scene-bg-kicker">SKIN <span id="skin-count">1/1</span></span>
+                            <span id="current-skin-name" class="scene-bg-name">DEFAULT</span>
+                        </span>
+                        <span class="skin-caret" aria-hidden="true">&#9662;</span>
+                    </button>
+                    <div id="skin-menu" class="skin-menu" role="listbox" aria-label="Select Skin"></div>
                 </div>
             </div>
 
