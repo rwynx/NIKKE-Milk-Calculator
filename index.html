@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NIKKE Milk Calculator</title>
-    <meta name="description" content="A totally real Goddess of Victory: NIKKE milk calculator (...not really) and Spine / Live2D character viewer for NIKKE. Inspect standing idle poses over 50 game backgrounds, survive Syuen's firewall, and question the methodology.">
+    <meta name="description" content="How much milk does Elegg produce? What about Anis, Rapunzel and Red Shoes... or Mecha Shifty?! A totally real NIKKE milk calculator &amp; Live2D Spine Viewer with 50 backgrounds and CEO commentary.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://nikkemilk.rwyn.app/">
 
     <meta property="og:site_name" content="NIKKE Milk Calculator">
     <meta property="og:title" content="NIKKE Milk Calculator // Central Government Terminal">
-    <meta property="og:description" content="A totally real NIKKE milk production calculator (...not really). Featuring all Nikkes, questionable science, and unsolicited Big Three CEO commentary.">
+    <meta property="og:description" content="Test any Nikke or NPC - from Elegg's 18L+ containment risks to Mecha Shifty's 10W-40 motor oil. Live2D viewer, 50 backgrounds and unsolicited CEO meltdowns.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://nikkemilk.rwyn.app/">
     <meta property="og:image" content="https://nikkemilk.rwyn.app/assets/ui/og-preview-v2.jpg">
@@ -20,7 +20,7 @@
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="NIKKE Milk Calculator">
-    <meta name="twitter:description" content="A totally real Goddess of Victory: NIKKE diagnostic terminal (...not really). Please do not question the methodology.">
+    <meta name="twitter:description" content="Test any Nikke or NPC - from Elegg's 18L+ containment risks to Mecha Shifty's 10W-40 motor oil. Live2D viewer, 50 backgrounds and unsolicited CEO meltdowns.">
     <meta name="twitter:image" content="https://nikkemilk.rwyn.app/assets/ui/og-preview-v2.jpg">
     <meta name="theme-color" content="#0d0e10">
     <link rel="icon" href="./favicon.ico" sizes="any">
@@ -36,12 +36,15 @@
       "url": "https://nikkemilk.rwyn.app/",
       "applicationCategory": "EntertainmentApplication",
       "operatingSystem": "Web",
-      "description": "A parody Goddess of Victory: NIKKE diagnostic terminal and lightweight browser Spine / Live2D character viewer (standing idle & expression poses, 50 selectable backdrops) with Ark lore easter eggs.",
+      "description": "A parody Goddess of Victory: NIKKE diagnostic terminal and lightweight browser Spine / Live2D character & skin viewer (standing idle & expression poses, 50 selectable backdrops) with Ark lore easter eggs.",
       "featureList": [
+        "Calculate how much milk a Nikke produces",
         "Browser-based NIKKE Spine / Live2D standing pose viewer with pan and zoom",
-        "50 searchable in-game scene images plus transparent mode",
-        "Manufacturer filters and live NIKKE character registry",
-        "Parody Central Government diagnostic terminal and Ark CEO comms"
+        "Dynamic Live2D skin switcher for characters with alternate costumes",
+        "50 searchable in-game scene backgrounds plus transparent mode",
+        "One-click high-res PNG share cards for Discord and social sharing",
+        "Manufacturer and faction filters (including Central Gov and Eden) with live NIKKE & NPC registry",
+        "Parody Central Government diagnostic terminal with CEO commentary and character easter eggs"
       ],
       "isAccessibleForFree": true,
       "author": {
@@ -53,6 +56,55 @@
           "https://nikkemodding.rwyn.app"
         ]
       }
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is the NIKKE Milk Calculator?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An unofficial, deadpan parody diagnostic terminal and browser-based Spine / Live2D character viewer for Goddess of Victory: NIKKE. Browse 200+ playable Nikkes and NPCs, switch skins, pick from 50 game backgrounds, and run questionable Central Government yield scans."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does the NIKKE Milk Calculator work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pick any Nikke or NPC from the live registry, optionally swap their costume or scene backdrop, and hit RUN DIAGNOSTIC. The terminal runs a biometric scan, rolls a daily output reading with custom CEO or character reactions, and lets you export a share card."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who produces the most milk in the NIKKE Milk Calculator?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Elegg, Anis and Rapunzel sit at the top as 15L+ statistical outliers, with contenders like Red Shoes, Bready, Noir, Soda, Tia, and Jien right behind them. Please do not question the methodology."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do Mecha Shifty and Pascal produce OIL instead of milk?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They are robots. The Ark sensors tried their best and logged 10W-40 synthetic motor oil anyway."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I view NIKKE Live2D skins and export share cards?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Characters with alternate costumes show a live SKIN switcher next to their name, and after any diagnostic you can copy or download a 1120x960 PNG share card directly from the terminal."
+          }
+        }
+      ]
     }
     </script>
 
@@ -365,8 +417,18 @@
                     <h3>TERMINAL CONTROLS</h3>
                     <p>
                         Drag the viewport to pan, scroll to zoom, click a subject (or press <strong>REACT</strong>) to trigger an expression,
+                        switch costumes via the <strong>SKIN</strong> dropdown next to the character name,
                         press <strong>/</strong> to search by name, squad, or ID, and press <strong>R</strong> for a random subject.
-                        Use <strong>QUICK SHARE</strong> after any diagnostic to copy or download a high-res share card (or text dossier) straight for Discord.
+                        Use <strong>SHARE</strong> after any diagnostic to copy or download a 1120&times;960 PNG share card (or text dossier) straight for Discord.
+                    </p>
+                </section>
+
+                <section class="dossier-block">
+                    <h3>FAQ &amp; NOTABLE READINGS</h3>
+                    <p>
+                        <strong>How does it work?</strong> Pick any Nikke or NPC, optionally swap their skin or scene backdrop, hit <strong>RUN DIAGNOSTIC</strong>, and survive whatever the CEOs decide to yell in the terminal.<br>
+                        <strong>Who produces the most?</strong> <strong>Elegg</strong>, <strong>Anis: Star</strong>, and <strong>Rapunzel</strong> sit at the top as 15L+ statistical outliers, with contenders like <strong>Red Shoes</strong>, <strong>Bready</strong>, <strong>Noir</strong>, <strong>Soda</strong>, <strong>Tia</strong>, and <strong>Jien</strong> right behind them.<br>
+                        <strong>Why do Mecha Shifty &amp; Pascal output OIL?</strong> They're robots. The Ark sensors tried their best and logged 10W-40 synthetic motor oil anyway.
                     </p>
                 </section>
 
