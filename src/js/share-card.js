@@ -20,6 +20,9 @@ const QUOTE_STYLES = {
     'ceo-enikk':     { bar: '#9ec5ff', text: '#e6f0ff' },
     'ceo-andersen':  { bar: '#c68b59', text: '#e2b485' },
     'ceo-liliweiss': { bar: '#b784f5', text: '#dfc3ff' },
+    'ceo-shifty':    { bar: '#38bdf8', text: '#7ee7ff' },
+    'ceo-marian':    { bar: '#e06c9f', text: '#f7b8d4' },
+    'ceo-no7':       { bar: '#22c55e', text: '#86efac' },
     'ceo-admin':     { bar: '#ff6414', text: '#ff8a47' },
     'error':         { bar: '#e83b3b', text: '#ff6b6b' },
     'warning':       { bar: '#f2b729', text: '#f5c74c' },
@@ -242,7 +245,14 @@ export async function renderShareCard({ character, result, currentBg, quote, fra
     ctx.fillStyle = '#f8f9fb';
     const yieldBaselineY = 862;
     ctx.fillText(yieldText, PAD_X, yieldBaselineY);
-    const yieldW = ctx.measureText(yieldText).width;
+    let yieldW = ctx.measureText(yieldText).width;
+
+    if (result.displayUnitSuffix) {
+        ctx.font = `700 24px ${FONT_UI}`;
+        ctx.fillStyle = '#f2b729';
+        ctx.fillText(result.displayUnitSuffix, PAD_X + yieldW + 12, yieldBaselineY - 2);
+        yieldW += 12 + ctx.measureText(result.displayUnitSuffix).width;
+    }
     ctx.restore();
 
     const detailX = PAD_X + yieldW + 24;

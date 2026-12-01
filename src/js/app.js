@@ -313,7 +313,7 @@ class App {
     }
 
     renderMfgFilters() {
-        const keys = ['ALL', 'ELYSION', 'MISSILIS', 'TETRA', 'PILGRIM', 'ABNORMAL'];
+        const keys = ['ALL', 'ELYSION', 'MISSILIS', 'TETRA', 'PILGRIM', 'ABNORMAL', 'CENTRAL_GOV', 'EDEN'];
         this.el.mfgFilters.innerHTML = '';
 
         keys.forEach(key => {
@@ -570,6 +570,14 @@ class App {
     }
 
     pickCeoEvent(char) {
+        const customSpec = DIAGNOSTIC_POOLS.characterEvents?.[char.id];
+        if (customSpec?.events?.length) {
+            if (Math.random() < (customSpec.chance ?? 0.85)) {
+                return this.pick(customSpec.events);
+            }
+            if (customSpec.exclusive) return null;
+        }
+
         const mfgKey = char.manufacturerKey;
         const boostedMeme = MUSTANG_MEME_BOOST_IDS.has(char.id);
         const bigThree = mfgKey === 'MISSILIS' || mfgKey === 'TETRA' || mfgKey === 'ELYSION';
@@ -734,7 +742,9 @@ class App {
             TETRA: 'CONNECTING TO TETRA LINE DATABASE...',
             ELYSION: 'ACCESSING ELYSION MEDICAL RECORDS...',
             PILGRIM: 'SCANNING SURFACE RECON CACHE...',
-            ABNORMAL: 'DECODING NON-STANDARD BIO-SIGNATURE...'
+            ABNORMAL: 'DECODING NON-STANDARD BIO-SIGNATURE...',
+            CENTRAL_GOV: 'ACCESSING CENTRAL GOVERNMENT CLEARANCE ARCHIVES...',
+            EDEN: 'INTERCEPTING EDEN ENCRYPTED TELEMETRY...'
         }[char.manufacturerKey] || 'CROSS-CHECKING MANUFACTURER RECORDS...';
 
         const stages = [
@@ -869,6 +879,12 @@ class App {
             },
             onComplete: () => {
                 this.el.outDaily.textContent = result.outputStr;
+                if (result.displayUnitSuffix) {
+                    const tag = document.createElement('span');
+                    tag.className = 'oil-tag';
+                    tag.textContent = result.displayUnitSuffix;
+                    this.el.outDaily.appendChild(tag);
+                }
                 this.el.outConf.textContent = result.confidenceStr;
                 this.el.outRange.textContent = result.rangeStr;
                 this.el.outTier.textContent = result.tier;
@@ -1016,11 +1032,14 @@ class App {
     async copyReportText() {
         if (!this.lastReport) return;
         const { char, result } = this.lastReport;
+        const yieldLine = result.displayUnitSuffix
+            ? `${result.outputStr} (${result.displayUnitSuffix})`
+            : result.outputStr;
         const text = [
             `[CENTRAL GOVERNMENT // PRODUCTION REPORT]`,
             `SUBJECT: ${char.displayName} (${char.id.toUpperCase()})`,
             `UNIT: ${char.manufacturer} / ${char.squad}`,
-            `DAILY YIELD: ${result.outputStr} [${result.tier}]`,
+            `DAILY YIELD: ${yieldLine} [${result.tier}]`,
             `CONFIDENCE: ${result.confidenceStr} (${result.rangeStr})`
         ].join('\n');
 

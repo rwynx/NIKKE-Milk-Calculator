@@ -80,18 +80,23 @@ export class Calculator {
             ? randomBetween(38.0, 68.5, 1)
             : randomBetween(86.0, 99.8, 1);
         const classification = this.classify(output);
+        const isOil = Boolean(character?.isOilUnit);
 
         return {
             output,
             isAnomaly,
+            isOil,
             rangeStr: isAnomaly ? 'ANOMALY' : `${baseRange.min.toFixed(1)}–${baseRange.max.toFixed(1)} L`,
             outputStr: `${output.toFixed(2)} L`,
+            displayUnitSuffix: isOil ? 'OIL..?' : '',
             confidenceStr: `${confidence.toFixed(1)}%`,
             tier: classification.tier,
             tierClass: classification.tierClass,
-            notes: isAnomaly
-                ? 'SENSOR MALFUNCTION: Reading wildly outside baseline profile. Recalibration advised.'
-                : classification.notes
+            notes: isOil
+                ? 'NON-BIOLOGICAL FLUID DETECTED: 10W-40 synthetic motor oil?! Please do not drink this, Commander.'
+                : (isAnomaly
+                    ? 'SENSOR MALFUNCTION: Reading wildly outside baseline profile. Recalibration advised.'
+                    : classification.notes)
         };
     }
 }

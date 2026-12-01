@@ -267,10 +267,75 @@
     "mode": "profile",
     "profile": "large"
   },
-    "c330_00": {
+  "c019_00": {
+    "mode": "profile",
+    "profile": "very_large",
+    "label": "Marian: Queen"
+  },
+  "c330_00": {
     "mode": "profile",
     "profile": "very_large",
     "label": "Crown"
+  },
+  "c220_00": {
+    "mode": "profile",
+    "profile": "large",
+    "label": "Snow White"
+  },
+  "c471_00": {
+    "mode": "profile",
+    "profile": "very_large",
+    "label": "Snow White: Heavy Arms"
+  },
+  "c982_00": {
+    "mode": "profile",
+    "profile": "very_large",
+    "label": "Red Shoes"
+  },
+  "c263_00": {
+    "mode": "profile",
+    "profile": "large",
+    "label": "Indivilia"
+  },
+  "c9017_00": {
+    "mode": "profile",
+    "profile": "large",
+    "label": "Altruia"
+  },
+  "c9025_00": {
+    "mode": "profile",
+    "profile": "large",
+    "label": "Egovista"
+  },
+  "c610_00": {
+    "mode": "profile",
+    "profile": "very_large",
+    "label": "Mekami Shifty"
+  },
+  "c993_00": {
+    "mode": "profile",
+    "profile": "very_large",
+    "label": "Mecha Shifty"
+  },
+  "c9003_00": {
+    "mode": "profile",
+    "profile": "very_large",
+    "label": "Mrs. Miss"
+  },
+  "c481_00": {
+    "mode": "profile",
+    "profile": "very_large",
+    "label": "Fragile"
+  },
+  "c371_00": {
+    "mode": "profile",
+    "profile": "large",
+    "label": "Endless"
+  },
+  "c370_00": {
+    "mode": "profile",
+    "profile": "large",
+    "label": "Eternity"
   },
 
   "c392_00": { "restricted": true, "label": "Rei" },
@@ -284,5 +349,6 @@
   "c172_00": { "restricted": true, "label": "Admi" },
   "c530_00": { "restricted": true, "label": "Sky" },
   "c022_00": { "restricted": true, "label": "Signal" },
-  "c082_00": { "restricted": true, "label": "Liter" }
+  "c082_00": { "restricted": true, "label": "Liter" },
+  "c224_00": { "restricted": true, "label": "Snow White: Innocent Days" }
 }

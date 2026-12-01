@@ -8,11 +8,31 @@ export const EXTRA_NPCS = [
     { id: 'c560_00', name: 'Behemoth', manufacturer: 'Pilgrim', squad: 'Four Beasts (NPC)' },
     { id: 'c562_00', name: 'Leviathan', manufacturer: 'Pilgrim', squad: 'Four Beasts (NPC)' },
     { id: 'c563_00', name: 'Bahamut', manufacturer: 'Pilgrim', squad: 'Four Beasts (NPC)' },
-    { id: 'c890_00', name: 'Papillon', manufacturer: 'Elysion', squad: 'Central Gov (NPC)' },
-    { id: 'c236_00', name: 'Papillon (Reborn)', manufacturer: 'Elysion', squad: 'Central Gov (NPC)' },
+    { id: 'c890_00', name: 'Papillon', manufacturer: 'Eden', squad: 'Eden (NPC)' },
+    { id: 'c236_00', name: 'Papillon (Reborn)', manufacturer: 'Eden', squad: 'Eden (NPC)' },
     { id: 'c943_00', name: 'Liliweiss', manufacturer: 'Pilgrim', squad: 'Goddess (NPC)' },
     { id: 'c980_00', name: 'Hansel', manufacturer: 'Pilgrim', squad: 'Old Tales (NPC)' },
-    { id: 'c981_00', name: 'Gretel', manufacturer: 'Pilgrim', squad: 'Old Tales (NPC)' }
+    { id: 'c981_00', name: 'Gretel', manufacturer: 'Pilgrim', squad: 'Old Tales (NPC)' },
+    { id: 'c982_00', name: 'Red Shoes', manufacturer: 'Pilgrim', squad: 'Old Tales (NPC)' },
+    { id: 'c263_00', name: 'Indivilia', manufacturer: 'Pilgrim', squad: 'Heretic (NPC)' },
+    { id: 'c9017_00', name: 'Altruia', manufacturer: 'Pilgrim', squad: 'Heretic (NPC)' },
+    { id: 'c9025_00', name: 'Egovista', manufacturer: 'Pilgrim', squad: 'Heretic (NPC)' },
+    { id: 'c929_00', name: 'Cecil', manufacturer: 'Eden', squad: 'Eden (NPC)' },
+    { id: 'c013_00', name: 'Marian', manufacturer: 'Elysion', squad: 'Silver Gun (NPC)' },
+    { id: 'c9041_00', name: 'Doctor Maria', manufacturer: 'Central Gov', squad: 'Research Lab (NPC)' },
+    { id: 'c9020_00', name: 'Pretty', manufacturer: 'Tetra', squad: 'Tetra Star (NPC)' },
+    { id: 'c9003_00', name: 'Mrs. Miss', manufacturer: 'Tetra', squad: 'Entertainment (NPC)' },
+    { id: 'c9024_00', name: 'Yoyo', manufacturer: 'Tetra', squad: 'Tetra Line (NPC)' },
+    { id: 'c907_00', name: 'Shifty', manufacturer: 'Central Gov', squad: 'Central Gov (NPC)' },
+    { id: 'c610_00', name: 'Mekami Shifty', manufacturer: 'Central Gov', squad: 'Central Gov (NPC)' },
+    { id: 'c993_00', name: 'Mecha Shifty', manufacturer: 'Central Gov', squad: 'Central Gov (NPC)' },
+    { id: 'c371_00', name: 'Endless', manufacturer: 'Central Gov', squad: 'Ark Guard (NPC)' },
+    { id: 'c370_00', name: 'Eternity', manufacturer: 'Central Gov', squad: 'Ark Guard (NPC)' },
+    { id: 'c904_00', name: 'Enikk', manufacturer: 'Central Gov', squad: 'Ark AI (NPC)' },
+    { id: 'c928_00', name: 'Einkk', manufacturer: 'Central Gov', squad: 'Simulation AI (NPC)' },
+    { id: 'c481_00', name: 'Fragile', manufacturer: 'Missilis', squad: 'Pathfinder (NPC)' },
+    { id: 'c480_00', name: 'Liveryn', manufacturer: 'Missilis', squad: 'Pathfinder (NPC)' },
+    { id: 'c973_00', name: 'Jien', manufacturer: 'Missilis', squad: 'M.M.R. (NPC)' }
 ];
 
 export const DEFAULT_RESTRICTED_MESSAGE =
@@ -78,6 +98,20 @@ export const MANUFACTURERS = {
         short: 'ABN',
         icon: './assets/manufacturers/Abnormal.webp',
         color: '#f26b21'
+    },
+    CENTRAL_GOV: {
+        key: 'CENTRAL_GOV',
+        label: 'CENTRAL GOV',
+        short: 'CGOV',
+        icon: './assets/manufacturers/CentralGov.webp',
+        color: '#94c5ff'
+    },
+    EDEN: {
+        key: 'EDEN',
+        label: 'EDEN',
+        short: 'EDEN',
+        icon: './assets/manufacturers/Eden.webp',
+        color: '#94c5ff'
     }
 };
 
@@ -91,7 +125,12 @@ export const MANUFACTURER_ALIASES = {
     Pilgrim: 'PILGRIM',
     PILGRIM: 'PILGRIM',
     Abnormal: 'ABNORMAL',
-    ABNORMAL: 'ABNORMAL'
+    ABNORMAL: 'ABNORMAL',
+    'Central Gov': 'CENTRAL_GOV',
+    'CENTRAL GOV': 'CENTRAL_GOV',
+    CENTRAL_GOV: 'CENTRAL_GOV',
+    Eden: 'EDEN',
+    EDEN: 'EDEN'
 };
 
 export const BACKGROUNDS = [
@@ -558,5 +597,303 @@ export const DIAGNOSTIC_POOLS = {
         'ADMIN COMMENT: "I\'LL HAVE TO SEE THE SUBJECT IN PERSON TO VERIFY THIS..."',
         'PEER REVIEW: "ACKSHUALLY, SIZE DOESN\'T EQUAL OUTPUT—" [CONNECTION TERMINATED BY ADMIN]',
         'NOTE TO BIOLOGY MAJORS: PLEASE DO NOT QUESTION THE METHODOLOGY.'
-    ]
+    ],
+    characterEvents: {
+        c610_00: {
+            chance: 0.85,
+            exclusive: true,
+            events: [
+                {
+                    header: 'ARK OPERATOR CHANNEL // INCOMING PRIORITY PING.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'OPS // SHIFTY_INTERCEPT' },
+                    replies: [
+                        { text: 'SHIFTY: "W-Wait—who uploaded THAT version of me into the scanner?!"', style: 'ceo-shifty', delay: 0.28 },
+                        { text: 'SHIFTY: "You— brat!! C-Commander, sorry about this!!"', style: 'ceo-shifty', delay: 0.88 }
+                    ]
+                },
+                {
+                    header: 'OPERATOR COMMS // UNAUTHORIZED PROFILE DETECTED.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'OPS // SHIFTY_ALERT' },
+                    replies: [
+                        { text: 'SHIFTY: "Hold on... why is THAT one pulling Ark Reserve numbers?!"', style: 'ceo-shifty', delay: 0.28 },
+                        { text: 'SHIFTY: "You-! Delete that now!"', style: 'ceo-shifty', delay: 0.88 }
+                    ]
+                },
+                {
+                    header: 'CENTRAL GOV FEED // OPERATOR OVERRIDE.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'OPS // SHIFTY_LIVE' },
+                    replies: [
+                        { text: 'SHIFTY: "You— brat!! When did she even add these!?"', style: 'ceo-shifty', delay: 0.28 },
+                        { text: 'ANDERSEN: "Heh. Calm down, Shifty. She\'s fiiine. Anyway, gotta run-meeting in five."', style: 'ceo-andersen', delay: 0.92 }
+                    ]
+                }
+            ]
+        },
+        c993_00: {
+            chance: 0.5,
+            exclusive: true,
+            events: [
+                {
+                    header: 'BIOMETRIC OVERRIDE // NON-ORGANIC CHASSIS DETECTED.',
+                    headerType: 'warning',
+                    hud: { mode: 'alert', label: 'ALERT // MECHA_YIELD' },
+                    replies: [
+                        { text: 'SHIFTY: "Wait... what?! HOW?!"', style: 'ceo-shifty', delay: 0.28 },
+                        { text: 'ENIKK: "Very... interesting."', style: 'ceo-enikk', delay: 0.86 }
+                    ]
+                },
+                {
+                    header: 'HARDWARE TELEMETRY // HYDRAULIC MANIFOLD OVERFLOW.',
+                    headerType: 'warning',
+                    hud: { mode: 'alert', label: 'ALERT // MECHA_SHIFTY' },
+                    replies: [
+                        { text: 'SHIFTY: "Wait... what?! OH! SHE\'S LEAKING!"', style: 'ceo-shifty', delay: 0.28 },
+                        { text: 'ENIKK: "Very... interesting. This model can produce oil...? Logging anomaly for further research."', style: 'ceo-enikk', delay: 0.88 }
+                    ]
+                }
+            ]
+        },
+        c9003_00: {
+            chance: 0.9,
+            exclusive: false,
+            events: [
+                {
+                    header: 'TETRA VIP CHANNEL // CEO INTERCEPT (HEART RATE ELEVATED).',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'TETRA // MUSTANG_DOWNBAD' },
+                    replies: [
+                        { text: 'MUSTANG: "OH MON DIEU... MRS. MISS?! STILL STACKED LIKE A GOLD RECORD, BABY!!"', style: 'ceo-mustang', delay: 0.28 },
+                        { text: 'ANDERSEN: "Oh wow. Lucky bastard, hehe. Don\'t forget we have a meeting in five, Mustang."', style: 'ceo-andersen', delay: 0.92 }
+                    ]
+                },
+                {
+                    header: 'TETRA LINE ARCHIVE // CLASSIFIED BACKSTAGE LOG.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'TETRA // OLD_FLAME' },
+                    replies: [
+                        { text: 'MUSTANG: "COMMANDER!! HANDS OFF THE KEYBOARD—SHE WAS MY GREATEST HIT BEFORE YOU WERE BORN!!"', style: 'ceo-mustang', delay: 0.28 },
+                        { text: 'MUSTANG: "AHHH... THOSE BACKSTAGE NIGHTS... PURE, UNFILTERED ENTERTAINMENT!!~"', style: 'ceo-mustang', delay: 0.86, meme: 'mustang', vineBoom: true },
+                        { text: 'ANDERSEN: "Oh wow. Lucky bastard, hehe. Enikk, mute his mic."', style: 'ceo-andersen', delay: 1.46 }
+                    ]
+                },
+                {
+                    header: 'ENTERTAINMENT DIRECTIVE // NOSTALGIA OVERLOAD.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'TETRA // VIP_PRODUCER' },
+                    replies: [
+                        { text: 'MUSTANG: "MAMA MIA—THE NUMBERS STILL HIT PLATINUM!! I\'D SIGN MY SOUL OVER AGAIN IN A HEARTBEAT!!"', style: 'ceo-mustang', delay: 0.28 },
+                        { text: 'ANDERSEN: "Heh. Look at him sweating. Lucky bastard... alright, show me those results later."', style: 'ceo-andersen', delay: 0.92 }
+                    ]
+                },
+                {
+                    header: 'TETRA PRIVATE LINE // UNFILTERED TRANSMISSION.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'TETRA // MUSTANG_LIVE' },
+                    replies: [
+                        { text: 'MUSTANG: "COMMANDER, YOU HAVE NO IDEA WHAT YOU\'RE MEASURING—THAT WOMAN RUINED MY SLEEP SCHEDULE FOR A DECADE!!"', style: 'ceo-mustang', delay: 0.28 },
+                        { text: 'ANDERSEN: "Oh wow. Lucky bastard, hehe."', style: 'ceo-andersen', delay: 0.9 }
+                    ]
+                }
+            ]
+        },
+        c371_00: {
+            chance: 0.88,
+            exclusive: true,
+            events: [
+                {
+                    header: 'ARK CORE TELEMETRY // ENIKK CONSTRUCT MONITOR.',
+                    headerType: 'normal',
+                    hud: { mode: 'outlier', label: 'ARK AI // ENIKK_DESIGN' },
+                    replies: [
+                        { text: 'ENIKK: "Oh? I did not explicitly engineer this output... yet I am surprisingly pleased."', style: 'ceo-enikk', delay: 0.28 },
+                        { text: 'ANDERSEN: "Heh. Nice specs, Enikk. Send me the blueprints later—got a meeting in five."', style: 'ceo-andersen', delay: 0.92 }
+                    ]
+                },
+                {
+                    header: 'CENTRAL AI CHANNEL // CREATOR AUDIT.',
+                    headerType: 'normal',
+                    hud: { mode: 'outlier', label: 'ARK AI // ENDLESS_LOG' },
+                    replies: [
+                        { text: 'ENIKK: "Unexpectedly generous readings. Truly, my craftsmanship knows no equal."', style: 'ceo-enikk', delay: 0.28 },
+                        { text: 'MUSTANG: "ENIKK!! YOU BUILT HER IN SECRET WITH SPECS LIKE THAT?! MAGNIFIQUE, BABY!!"', style: 'ceo-mustang', delay: 0.9 }
+                    ]
+                },
+                {
+                    header: 'ARK DEFENSE ARCHIVE // BIOMETRIC ANOMALY.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'ARK AI // PROUD_CREATOR' },
+                    replies: [
+                        { text: 'ENIKK: "Hm. Higher yield than projected... a delightful bonus for Ark morale."', style: 'ceo-enikk', delay: 0.28 },
+                        { text: 'MUSTANG: "WHO NEEDS TETRA R&D WHEN THE ARK AI IS COOKING LIKE THIS?! PURE ENTERTAINMENT!!"', style: 'ceo-mustang', delay: 0.88 },
+                        { text: 'ANDERSEN: "Easy, Mustang. Though I can\'t say I disagree. Gotta run—meeting in five."', style: 'ceo-andersen', delay: 1.48 }
+                    ]
+                }
+            ]
+        },
+        c370_00: {
+            chance: 0.88,
+            exclusive: true,
+            events: [
+                {
+                    header: 'ARK CORE TELEMETRY // ENIKK CONSTRUCT MONITOR.',
+                    headerType: 'normal',
+                    hud: { mode: 'outlier', label: 'ARK AI // ENIKK_DESIGN' },
+                    replies: [
+                        { text: 'ENIKK: "Remarkable... I designed Eternity for defense, yet these numbers are rather gratifying."', style: 'ceo-enikk', delay: 0.28 },
+                        { text: 'ANDERSEN: "Heh. You really didn\'t hold back on the chassis, Enikk. Respect."', style: 'ceo-andersen', delay: 0.92 }
+                    ]
+                },
+                {
+                    header: 'CENTRAL AI CHANNEL // CREATOR AUDIT.',
+                    headerType: 'normal',
+                    hud: { mode: 'outlier', label: 'ARK AI // ETERNITY_LOG' },
+                    replies: [
+                        { text: 'ENIKK: "Oh... exceeding my own estimates already. I suppose perfection comes naturally to me."', style: 'ceo-enikk', delay: 0.28 },
+                        { text: 'MUSTANG: "OH MON DIEU—ENIKK, SIGN HER TO TETRA IMMEDIATELY!! THIS IS ART, BABY!!"', style: 'ceo-mustang', delay: 0.9 }
+                    ]
+                },
+                {
+                    header: 'ARK DEFENSE ARCHIVE // BIOMETRIC ANOMALY.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'ARK AI // PROUD_CREATOR' },
+                    replies: [
+                        { text: 'ENIKK: "Curious... I did not recall allocating that much volume. Still, I approve."', style: 'ceo-enikk', delay: 0.28 },
+                        { text: 'ANDERSEN: "Heh-cheeky design choice, Enikk. Forward me the full report after my meeting."', style: 'ceo-andersen', delay: 0.92 }
+                    ]
+                }
+            ]
+        },
+        c904_00: {
+            chance: 0.9,
+            exclusive: true,
+            events: [
+                {
+                    header: 'ARK CORE SELF-DIAGNOSTIC // DIRECT AI FEED.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'ARK AI // ENIKK_SELF' },
+                    replies: [
+                        { text: 'ENIKK: "Hmm... Interesting. I didn\'t even know I was capable of such a thing."', style: 'ceo-enikk', delay: 0.28 },
+                        { text: 'ANDERSEN: "Heh. Even the Ark\'s judge isn\'t safe from the Commander. Nice numbers, Enikk."', style: 'ceo-andersen', delay: 0.92 }
+                    ]
+                },
+                {
+                    header: 'JUDICIAL MAINFRAME // UNEXPECTED SENSOR RETURN.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'ARK AI // ENIKK_SCAN' },
+                    replies: [
+                        { text: 'ENIKK: "Wait... my interface is purely judicial. How am I registering this output? Fascinating."', style: 'ceo-enikk', delay: 0.28 },
+                        { text: 'ADMIN: "IF THE ARK AI HAS A BODY, WE ARE SCANNING IT. PLEASE DO NOT QUESTION THE METHODOLOGY."', style: 'ceo-admin', delay: 0.92 }
+                    ]
+                },
+                {
+                    header: 'CENTRAL ARBITRATION // BIOMETRIC OVERRIDE.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'ARK AI // JUDGE_YIELD' },
+                    replies: [
+                        { text: 'ENIKK: "Hmm... I didn\'t know I had that function installed. How very... interesting."', style: 'ceo-enikk', delay: 0.28 },
+                        { text: 'ADMIN: "JUDGEMENT DAY CAN WAIT. WE\'RE KEEPING THIS READING ON RECORD."', style: 'ceo-admin', delay: 0.88 },
+                        { text: 'ANDERSEN: "Bold move scanning your own judge, Commander. Show me later—meeting in five."', style: 'ceo-andersen', delay: 1.48 }
+                    ]
+                }
+            ]
+        },
+        c928_00: {
+            chance: 0.58,
+            exclusive: true,
+            events: [
+                {
+                    header: 'ARK CORE RELAY // PASSIVE AI PING.',
+                    headerType: 'normal',
+                    hud: { mode: 'outlier', label: 'ARK AI // SISTER_PING' },
+                    replies: [
+                        { text: 'ENIKK: "...Good, I guess."', style: 'ceo-enikk', delay: 0.34 }
+                    ]
+                },
+                {
+                    header: 'SIMULATION ROOM TELEMETRY // BRIEF AUDIT.',
+                    headerType: 'normal',
+                    hud: { mode: 'outlier', label: 'ARK AI // ENIKK_NOTE' },
+                    replies: [
+                        { text: 'ENIKK: "Adequate. Moving on."', style: 'ceo-enikk', delay: 0.34 }
+                    ]
+                },
+                {
+                    header: 'ARK AI CROSS-LINK // MINIMAL RESPONSE.',
+                    headerType: 'normal',
+                    hud: { mode: 'outlier', label: 'ARK AI // ENIKK_BRIEF' },
+                    replies: [
+                        { text: 'ENIKK: "Fine, I suppose. Do not inform her that I looked."', style: 'ceo-enikk', delay: 0.34 }
+                    ]
+                },
+                {
+                    header: 'CENTRAL AI MONITOR // LOW-PRIORITY LOG.',
+                    headerType: 'normal',
+                    hud: { mode: 'outlier', label: 'ARK AI // ENIKK_CHECK' },
+                    replies: [
+                        { text: 'ENIKK: "Hm. Whatever works for the Simulation Room, I guess."', style: 'ceo-enikk', delay: 0.34 }
+                    ]
+                }
+            ]
+        },
+        c9041_00: {
+            chance: 0.9,
+            exclusive: true,
+            events: [
+                {
+                    header: 'GENETIC ARCHIVE // CLONE TELEMETRY CROSS-MATCH.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'LAB // MARIAN_LINK' },
+                    replies: [
+                        { text: 'MARIAN: "Oh... so if you can produce that much, Doctor... does that mean I can do it too? Commander, wanna test~?"', style: 'ceo-marian', delay: 0.28 },
+                        { text: 'NO. 7: "I\'D DIE FOR THEM MILKERS... WORTH EVERY SINGLE EXPERIMENT."', style: 'ceo-no7', delay: 0.94 }
+                    ]
+                },
+                {
+                    header: 'CLASSIFIED RESEARCH LOG // LEGACY SIGNAL.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'LAB // NO7_INTERCEPT' },
+                    replies: [
+                        { text: 'NO. 7: "LISTEN TO ME, COMMANDER—I\'D DIE FOR THEM MILKERS. PUT THAT IN THE OFFICIAL REPORT."', style: 'ceo-no7', delay: 0.28 },
+                        { text: 'MARIAN: "Wait... if I\'m from you, Doctor Maria, then mine should be just as big! Right, Commander?!"', style: 'ceo-marian', delay: 0.94 }
+                    ]
+                },
+                {
+                    header: 'M.M.R. ARCHIVE // UNEXPECTED VOICE FEED.',
+                    headerType: 'warning',
+                    hud: { mode: 'outlier', label: 'LAB // MARIA_ORIGINS' },
+                    replies: [
+                        { text: 'MARIAN: "Whoa... Doctor Maria really is amazing! If you can do that, I can definitely do it too, Commander!"', style: 'ceo-marian', delay: 0.28 },
+                        { text: 'NO. 7: "GOD BLESS SCIENCE. I WOULD LITERALLY DIE FOR THEM MILKERS, ZERO REGRETS."', style: 'ceo-no7', delay: 0.92 }
+                    ]
+                }
+            ]
+        },
+        c812_00: {
+            chance: 0.85,
+            exclusive: true,
+            events: [
+                {
+                    header: 'NON-ORGANIC SIGNATURE // MACHINE LIFEFORM DETECTED.',
+                    headerType: 'warning',
+                    hud: { mode: 'alert', label: 'ALERT // MOTOR_OIL' },
+                    replies: [
+                        { text: 'ENIKK: "Commander... that fluid is 10W-40 synthetic lubricant. Why are we measuring it?"', style: 'ceo-enikk', delay: 0.28 },
+                        { text: 'ADMIN: "A YIELD IS A YIELD. LOGGING AS \'OIL\' AND MOVING ON."', style: 'ceo-admin', delay: 0.92 }
+                    ]
+                },
+                {
+                    header: 'BIOMETRIC ERROR // NO ORGANIC HARDWARE FOUND.',
+                    headerType: 'warning',
+                    hud: { mode: 'alert', label: 'ALERT // MACHINE_OIL' },
+                    replies: [
+                        { text: 'SHIFTY: "Uhh, Commander... the collection tank just filled up with black motor oil. Are you sure about this?!"', style: 'ceo-shifty', delay: 0.28 },
+                        { text: 'ANDERSEN: "Heh. Even machine lifeforms aren\'t safe from you. Gotta run—meeting in five."', style: 'ceo-andersen', delay: 0.92 }
+                    ]
+                }
+            ]
+        }
+    }
 };

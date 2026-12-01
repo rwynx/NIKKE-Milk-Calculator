@@ -47,6 +47,11 @@ export class CharacterLoader {
         const isLiliweiss =
             spineId.startsWith('c943_') ||
             nameKey === 'liliweiss';
+        const isOilUnit =
+            spineId.startsWith('c812_') ||
+            spineId.startsWith('c993_') ||
+            nameKey === 'pascal' ||
+            nameKey === 'mecha shifty';
         const squadKey = (raw.squad || '').trim().toLowerCase();
         const isGoddessPioneer =
             squadKey.includes('pioneer') ||
@@ -74,6 +79,7 @@ export class CharacterLoader {
             isRapunzel,
             isLevi,
             isLiliweiss,
+            isOilUnit,
             isGoddessPioneer,
             restricted: Boolean(override?.restricted || specialTerminalMessage),
             specialTerminalMessage
