@@ -267,6 +267,12 @@
     "mode": "profile",
     "profile": "large"
   },
+    "c330_00": {
+    "mode": "profile",
+    "profile": "very_large",
+    "label": "Crown"
+  },
+
   "c392_00": { "restricted": true, "label": "Rei" },
   "c521_00": { "restricted": true, "label": "Crust" },
   "c381_00": { "restricted": true, "label": "Biscuit" },

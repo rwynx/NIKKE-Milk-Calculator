@@ -12,15 +12,15 @@
     "max": 2.6
   },
   "large": {
-    "min": 2.8,
-    "max": 6.4
+    "min": 3.8,
+    "max": 7.4
   },
   "very_large": {
-    "min": 5.5,
-    "max": 11.5
+    "min": 7.5,
+    "max": 12.5
   },
   "outlier": {
-    "min": 10.5,
+    "min": 12.5,
     "max": 21.3
   }
 }
