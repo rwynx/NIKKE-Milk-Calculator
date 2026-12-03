@@ -848,7 +848,7 @@ export const DIAGNOSTIC_POOLS = {
                     hud: { mode: 'outlier', label: 'LAB // MARIAN_LINK' },
                     replies: [
                         { text: 'MARIAN: "Oh... so if you can produce that much, Doctor... does that mean I can do it too? Commander, wanna test~?"', style: 'ceo-marian', delay: 0.28 },
-                        { text: 'NO. 7: "I\'D DIE FOR THEM MILKERS... WORTH EVERY SINGLE EXPERIMENT."', style: 'ceo-no7', delay: 0.94 }
+                        { text: 'NO. 7: "I\'D DIE FOR THEM MILKERS..."', style: 'ceo-no7', delay: 0.94 }
                     ]
                 },
                 {
@@ -856,8 +856,8 @@ export const DIAGNOSTIC_POOLS = {
                     headerType: 'warning',
                     hud: { mode: 'outlier', label: 'LAB // NO7_INTERCEPT' },
                     replies: [
-                        { text: 'NO. 7: "LISTEN TO ME, COMMANDER—I\'D DIE FOR THEM MILKERS. PUT THAT IN THE OFFICIAL REPORT."', style: 'ceo-no7', delay: 0.28 },
-                        { text: 'MARIAN: "Wait... if I\'m from you, Doctor Maria, then mine should be just as big! Right, Commander?!"', style: 'ceo-marian', delay: 0.94 }
+                        { text: 'NO. 7: "LISTEN TO ME- I\'D DIE FOR THEM MILKERS. WE SHOULD PUT THAT IN THE OFFICIAL REPORT."', style: 'ceo-no7', delay: 0.28 },
+                        { text: 'MARIAN: "Wait... if I\'m from you, Doctor Maria, then mine should be just as impressive! Right, Commander?!"', style: 'ceo-marian', delay: 0.94 }
                     ]
                 },
                 {
@@ -866,7 +866,7 @@ export const DIAGNOSTIC_POOLS = {
                     hud: { mode: 'outlier', label: 'LAB // MARIA_ORIGINS' },
                     replies: [
                         { text: 'MARIAN: "Whoa... Doctor Maria really is amazing! If you can do that, I can definitely do it too, Commander!"', style: 'ceo-marian', delay: 0.28 },
-                        { text: 'NO. 7: "GOD BLESS SCIENCE. I WOULD LITERALLY DIE FOR THEM MILKERS, ZERO REGRETS."', style: 'ceo-no7', delay: 0.92 }
+                        { text: 'NO. 7: "God bless science. Let\'s test that out, Marian."', style: 'ceo-no7', delay: 0.92 }
                     ]
                 }
             ]
