@@ -131,6 +131,12 @@
     "max": 14.0,
     "label": "Bready"
   },
+  "c522_00": {
+    "mode": "custom",
+    "min": 8.2,
+    "max": 17.1,
+    "label": "Bready"
+  },
   "c316_00": {
     "mode": "custom",
     "min": 6.8,
